@@ -582,3 +582,85 @@ export const auditLogs = pgTable(
   },
   (t) => [index('audit_logs_created_idx').on(t.createdAt)]
 );
+
+// 29. Gift Cards
+export const giftCards = pgTable('gift_cards', {
+  id: serial('id').primaryKey(),
+  code: text('code').notNull().unique(),
+  initialBalance: numeric('initial_balance', { precision: 12, scale: 2 }).notNull(),
+  balance: numeric('balance', { precision: 12, scale: 2 }).notNull(),
+  issuedToName: text('issued_to_name'),
+  issuedToEmail: text('issued_to_email'),
+  expiresOn: text('expires_on'),
+  isActive: boolean('is_active').notNull().default(true),
+  createdByUserId: integer('created_by_user_id').references(() => users.id),
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+});
+
+// 30. Supplier Payments
+export const supplierPayments = pgTable('supplier_payments', {
+  id: serial('id').primaryKey(),
+  supplierId: integer('supplier_id')
+    .references(() => suppliers.id, { onDelete: 'cascade' })
+    .notNull(),
+  purchaseId: integer('purchase_id').references(() => purchases.id),
+  method: text('method').notNull().default('BANK_TRANSFER'),
+  amount: numeric('amount', { precision: 12, scale: 2 }).notNull(),
+  referenceNo: text('reference_no'),
+  notes: text('notes'),
+  paidByUserId: integer('paid_by_user_id').references(() => users.id),
+  paidAt: timestamp('paid_at').defaultNow().notNull(),
+});
+
+// 31. Customer Support Tickets
+export const supportTickets = pgTable('support_tickets', {
+  id: serial('id').primaryKey(),
+  ticketNumber: text('ticket_number').notNull().unique(),
+  userId: integer('user_id').references(() => users.id),
+  customerEmail: text('customer_email').notNull(),
+  customerName: text('customer_name').notNull(),
+  subject: text('subject').notNull(),
+  message: text('message').notNull(),
+  status: text('status').notNull().default('OPEN'), // OPEN | IN_PROGRESS | RESOLVED
+  adminReply: text('admin_reply'),
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+  updatedAt: timestamp('updated_at').defaultNow().notNull(),
+});
+
+// 32. CRM Customer Notes & Communication History
+export const customerNotes = pgTable('customer_notes', {
+  id: serial('id').primaryKey(),
+  customerId: integer('customer_id')
+    .references(() => customers.id, { onDelete: 'cascade' })
+    .notNull(),
+  channel: text('channel').notNull().default('NOTE'), // NOTE | CALL | EMAIL | WHATSAPP | IN_STORE
+  note: text('note').notNull(),
+  createdByUserId: integer('created_by_user_id').references(() => users.id),
+  createdByEmail: text('created_by_email'),
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+});
+
+// 33. Website Management Banners & Hero Copy
+export const websiteBanners = pgTable('website_banners', {
+  id: serial('id').primaryKey(),
+  slot: text('slot').notNull().unique(), // ANNOUNCEMENT | HERO | PROMO
+  title: text('title').notNull(),
+  subtitle: text('subtitle'),
+  ctaLabel: text('cta_label'),
+  isActive: boolean('is_active').notNull().default(true),
+  updatedAt: timestamp('updated_at').defaultNow().notNull(),
+});
+
+// 34. Abandoned Carts (Re-engagement tracking)
+export const abandonedCarts = pgTable('abandoned_carts', {
+  id: serial('id').primaryKey(),
+  sessionKey: text('session_key').notNull().unique(),
+  userId: integer('user_id').references(() => users.id),
+  customerEmail: text('customer_email'),
+  itemCount: integer('item_count').notNull().default(0),
+  cartValue: numeric('cart_value', { precision: 12, scale: 2 }).notNull().default('0.00'),
+  itemsJson: jsonb('items_json').$type<Array<{ name: string; qty: number; price: number }>>().default([]),
+  recovered: boolean('recovered').notNull().default(false),
+  updatedAt: timestamp('updated_at').defaultNow().notNull(),
+});
+

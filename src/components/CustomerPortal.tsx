@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
-import { Bell, FileText, Heart, MapPin, Package, RotateCcw, Star, User } from 'lucide-react';
-import type { Order, Product, ReturnRecord, UserProfile } from '../types.ts';
-import { formatDate, formatINR } from '../lib/format.ts';
+import { Bell, CreditCard, FileText, Heart, LifeBuoy, MapPin, Package, RotateCcw, ShoppingBag, Star, Trash2, User } from 'lucide-react';
+import type { CartItem, Order, Product, ReturnRecord, UserProfile } from '../types.ts';
+import { formatDate, formatDateTime, formatINR } from '../lib/format.ts';
 import { authFetch } from '../lib/firebase.ts';
 
 interface Props {
@@ -9,27 +9,32 @@ interface Props {
   products: Product[];
   wishlistIds: number[];
   onToggleWishlist: (productId: number) => void;
+  onAddToCart: (item: CartItem) => void;
   onOpenInvoice: (order: Order) => void;
   onUserUpdated: (user: UserProfile) => void;
   onBackToShop: () => void;
 }
 
-type Tab = 'profile' | 'orders' | 'addresses' | 'wishlist' | 'returns' | 'loyalty' | 'notifications';
+type Tab = 'profile' | 'orders' | 'payments' | 'addresses' | 'wishlist' | 'returns' | 'loyalty' | 'notifications' | 'support';
 
 export default function CustomerPortal({
   user,
   products,
   wishlistIds,
   onToggleWishlist,
+  onAddToCart,
   onOpenInvoice,
   onUserUpdated,
   onBackToShop,
 }: Props) {
   const [tab, setTab] = useState<Tab>('orders');
   const [orders, setOrders] = useState<Order[]>([]);
+  const [payments, setPayments] = useState<any[]>([]);
   const [returnsList, setReturnsList] = useState<ReturnRecord[]>([]);
   const [addresses, setAddresses] = useState<any[]>([]);
   const [notifs, setNotifs] = useState<any[]>([]);
+  const [loyaltyTx, setLoyaltyTx] = useState<any[]>([]);
+  const [tickets, setTickets] = useState<any[]>([]);
   const [msg, setMsg] = useState('');
 
   const [fullName, setFullName] = useState(user.fullName);
@@ -41,18 +46,26 @@ export default function CustomerPortal({
   const [retOrderId, setRetOrderId] = useState<number | null>(null);
   const [retReason, setRetReason] = useState('');
   const [retType, setRetType] = useState<'RETURN' | 'EXCHANGE' | 'REFUND'>('EXCHANGE');
+  const [ticketSubj, setTicketSubj] = useState('');
+  const [ticketMsg, setTicketMsg] = useState('');
 
   const loadAll = async () => {
-    const [oRes, rRes, aRes, nRes] = await Promise.all([
+    const [oRes, pRes, rRes, aRes, nRes, lRes, tRes] = await Promise.all([
       authFetch('/api/customer/orders'),
+      authFetch('/api/customer/payments'),
       authFetch('/api/customer/returns'),
       authFetch('/api/customer/addresses'),
       authFetch('/api/customer/notifications'),
+      authFetch('/api/customer/loyalty'),
+      authFetch('/api/customer/support'),
     ]);
     if (oRes.ok) setOrders((await oRes.json()).orders ?? []);
+    if (pRes.ok) setPayments((await pRes.json()).payments ?? []);
     if (rRes.ok) setReturnsList((await rRes.json()).returns ?? []);
     if (aRes.ok) setAddresses((await aRes.json()).addresses ?? []);
     if (nRes.ok) setNotifs((await nRes.json()).notifications ?? []);
+    if (lRes.ok) setLoyaltyTx((await lRes.json()).transactions ?? []);
+    if (tRes.ok) setTickets((await tRes.json()).tickets ?? []);
   };
 
   useEffect(() => {
@@ -84,6 +97,11 @@ export default function CustomerPortal({
     }
   };
 
+  const handleDeleteAddress = async (id: number) => {
+    const res = await authFetch(`/api/customer/addresses/${id}`, { method: 'DELETE' });
+    if (res.ok) loadAll();
+  };
+
   const handleCancelOrder = async (id: number) => {
     const res = await authFetch(`/api/customer/orders/${id}/cancel`, { method: 'POST' });
     if (res.ok) loadAll();
@@ -103,16 +121,32 @@ export default function CustomerPortal({
     }
   };
 
+  const handleSubmitTicket = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const res = await authFetch('/api/customer/support', {
+      method: 'POST',
+      body: JSON.stringify({ subject: ticketSubj, message: ticketMsg }),
+    });
+    if (res.ok) {
+      setTicketSubj('');
+      setTicketMsg('');
+      setMsg('Support request submitted.');
+      loadAll();
+    }
+  };
+
   const wishProducts = products.filter((p) => wishlistIds.includes(p.id));
 
   const navItems: Array<{ key: Tab; label: string; icon: any }> = [
     { key: 'orders', label: 'My Orders & Invoices', icon: Package },
+    { key: 'payments', label: 'My Payments', icon: CreditCard },
     { key: 'profile', label: 'My Profile', icon: User },
     { key: 'addresses', label: 'Saved Addresses', icon: MapPin },
     { key: 'wishlist', label: `Wishlist (${wishProducts.length})`, icon: Heart },
     { key: 'returns', label: 'Returns & Exchanges', icon: RotateCcw },
     { key: 'loyalty', label: 'Rewards & Loyalty', icon: Star },
     { key: 'notifications', label: 'Notifications', icon: Bell },
+    { key: 'support', label: 'Support Centre', icon: LifeBuoy },
   ];
 
   return (
@@ -226,6 +260,31 @@ export default function CustomerPortal({
             </div>
           )}
 
+          {tab === 'payments' && (
+            <div className="overflow-x-auto rounded-xl border border-[#E6E0D6] bg-white dark:border-[#2C2924] dark:bg-[#171512]">
+              <table className="w-full text-left text-xs">
+                <thead className="bg-[#FAF8F4] dark:bg-[#1E1B17]">
+                  <tr><th className="px-4 py-3">Invoice</th><th className="px-4 py-3">Date</th><th className="px-4 py-3">Method</th><th className="px-4 py-3">Status</th><th className="px-4 py-3 text-right">Amount</th></tr>
+                </thead>
+                <tbody className="divide-y divide-[#EDE8DE] dark:divide-[#26231E]">
+                  {payments.length === 0 ? (
+                    <tr><td colSpan={5} className="px-4 py-10 text-center text-[#656058]">No payment records yet.</td></tr>
+                  ) : (
+                    payments.map((p) => (
+                      <tr key={p.id}>
+                        <td className="px-4 py-3 font-mono font-semibold">{p.invoiceNumber}</td>
+                        <td className="px-4 py-3 text-[#656058]">{formatDateTime(p.paidAt)}</td>
+                        <td className="px-4 py-3">{p.method}</td>
+                        <td className="px-4 py-3 text-[#2F6F4E] font-medium">{p.status}</td>
+                        <td className="px-4 py-3 text-right font-semibold tabular-nums">{formatINR(p.amount)}</td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
+          )}
+
           {tab === 'profile' && (
             <form onSubmit={handleSaveProfile} className="max-w-lg space-y-4 rounded-xl border border-[#E6E0D6] bg-white p-6 dark:border-[#2C2924] dark:bg-[#171512]">
               <div>
@@ -255,10 +314,15 @@ export default function CustomerPortal({
             <div className="space-y-4">
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 {addresses.map((a) => (
-                  <div key={a.id} className="rounded-xl border border-[#E6E0D6] bg-white p-4 text-xs dark:border-[#2C2924] dark:bg-[#171512]">
-                    <p className="font-semibold">{a.label} · {a.recipientName}</p>
-                    <p className="mt-1 text-[#656058]">{a.line1}, {a.city}, {a.state} - {a.pincode}</p>
-                    <p className="mt-0.5 text-[#656058]">{a.phone}</p>
+                  <div key={a.id} className="flex items-start justify-between rounded-xl border border-[#E6E0D6] bg-white p-4 text-xs dark:border-[#2C2924] dark:bg-[#171512]">
+                    <div>
+                      <p className="font-semibold">{a.label} · {a.recipientName}</p>
+                      <p className="mt-1 text-[#656058]">{a.line1}, {a.city}, {a.state} - {a.pincode}</p>
+                      <p className="mt-0.5 text-[#656058]">{a.phone}</p>
+                    </div>
+                    <button onClick={() => handleDeleteAddress(a.id)} aria-label="Remove address" className="text-[#8E877B] hover:text-[#A13E3F]">
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
                   </div>
                 ))}
               </div>
@@ -278,18 +342,45 @@ export default function CustomerPortal({
               {wishProducts.length === 0 ? (
                 <p className="col-span-full py-12 text-center text-xs text-[#656058]">Your wishlist is empty.</p>
               ) : (
-                wishProducts.map((p) => (
-                  <div key={p.id} className="overflow-hidden rounded-xl border border-[#E6E0D6] bg-white dark:border-[#2C2924] dark:bg-[#171512]">
-                    {p.imageUrl && <img src={p.imageUrl} alt={p.name} className="aspect-[3/4] w-full object-cover" />}
-                    <div className="p-3 text-xs">
-                      <p className="font-medium">{p.name}</p>
-                      <div className="mt-2 flex items-center justify-between">
-                        <span className="font-semibold tabular-nums">{formatINR(p.discountPrice ?? p.price)}</span>
-                        <button onClick={() => onToggleWishlist(p.id)} className="text-[#A13E3F]">Remove</button>
+                wishProducts.map((p) => {
+                  const v = p.variants[0];
+                  return (
+                    <div key={p.id} className="overflow-hidden rounded-xl border border-[#E6E0D6] bg-white dark:border-[#2C2924] dark:bg-[#171512]">
+                      {p.imageUrl && <img src={p.imageUrl} alt={p.name} className="aspect-[3/4] w-full object-cover" />}
+                      <div className="space-y-2 p-3 text-xs">
+                        <p className="font-medium">{p.name}</p>
+                        <p className="font-semibold tabular-nums">{formatINR(p.discountPrice ?? p.price)}</p>
+                        <div className="flex gap-2">
+                          {v && v.stockQty > 0 && (
+                            <button
+                              onClick={() => {
+                                onAddToCart({
+                                  productId: p.id,
+                                  variantId: v.id,
+                                  productName: p.name,
+                                  imageUrl: p.imageUrl,
+                                  sku: v.sku,
+                                  hsnCode: p.hsnCode,
+                                  size: v.size,
+                                  color: v.color,
+                                  unitPrice: Number(v.priceOverride ?? p.discountPrice ?? p.price),
+                                  taxRate: Number(p.taxRate ?? 12),
+                                  quantity: 1,
+                                  maxStock: v.stockQty,
+                                });
+                                onBackToShop();
+                              }}
+                              className="flex flex-1 items-center justify-center gap-1 rounded bg-[#171614] py-1.5 text-[11px] text-[#FAF8F4] dark:bg-[#D9C5A0] dark:text-[#171614]"
+                            >
+                              <ShoppingBag className="h-3 w-3" /> Move to Bag
+                            </button>
+                          )}
+                          <button onClick={() => onToggleWishlist(p.id)} className="px-2 text-[11px] text-[#A13E3F]">Remove</button>
+                        </div>
                       </div>
                     </div>
-                  </div>
-                ))
+                  );
+                })
               )}
             </div>
           )}
@@ -313,10 +404,25 @@ export default function CustomerPortal({
           )}
 
           {tab === 'loyalty' && (
-            <div className="rounded-xl border border-[#E6E0D6] bg-white p-8 text-center dark:border-[#2C2924] dark:bg-[#171512]">
-              <p className="text-xs text-[#656058]">Atelier Loyalty Balance</p>
-              <p className="mt-2 font-display text-6xl font-medium text-[#B08D57] tabular-nums">{user.loyaltyPoints}</p>
-              <p className="mt-1 text-xs text-[#656058]">Points · Earn 1 point for every ₹100 spent online or in-store</p>
+            <div className="space-y-4">
+              <div className="rounded-xl border border-[#E6E0D6] bg-white p-8 text-center dark:border-[#2C2924] dark:bg-[#171512]">
+                <p className="text-xs text-[#656058]">Atelier Loyalty Balance</p>
+                <p className="mt-2 font-display text-6xl font-medium text-[#B08D57] tabular-nums">{user.loyaltyPoints}</p>
+                <p className="mt-1 text-xs text-[#656058]">Points · Tier: {user.loyaltyPoints >= 800 ? 'Gold Collector' : user.loyaltyPoints >= 300 ? 'Silver Patron' : 'Atelier Member'}</p>
+              </div>
+              {loyaltyTx.length > 0 && (
+                <div className="rounded-xl border border-[#E6E0D6] bg-white p-4 text-xs dark:border-[#2C2924] dark:bg-[#171512]">
+                  <p className="mb-2 font-semibold">Points Activity</p>
+                  <div className="divide-y divide-[#EDE8DE] dark:divide-[#26231E]">
+                    {loyaltyTx.map((t) => (
+                      <div key={t.id} className="flex justify-between py-2">
+                        <span>{t.reason}</span>
+                        <span className="font-semibold text-[#2F6F4E] tabular-nums">+{t.pointsDelta}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
           )}
 
@@ -332,6 +438,33 @@ export default function CustomerPortal({
                   </div>
                 ))
               )}
+            </div>
+          )}
+
+          {tab === 'support' && (
+            <div className="space-y-5">
+              <form onSubmit={handleSubmitTicket} className="space-y-3 rounded-xl border border-[#E6E0D6] bg-white p-5 dark:border-[#2C2924] dark:bg-[#171512]">
+                <h3 className="text-sm font-semibold">Contact Concierge / Support Centre</h3>
+                <input required value={ticketSubj} onChange={(e) => setTicketSubj(e.target.value)} placeholder="Subject (e.g. Sizing question, order update)" className="w-full rounded border border-[#D7CFC1] px-3 py-2 text-xs dark:border-[#34302A] dark:bg-[#1F1C18]" />
+                <textarea required rows={3} value={ticketMsg} onChange={(e) => setTicketMsg(e.target.value)} placeholder="How can our boutique stylists assist you?" className="w-full rounded border border-[#D7CFC1] px-3 py-2 text-xs dark:border-[#34302A] dark:bg-[#1F1C18]" />
+                <button type="submit" className="rounded bg-[#171614] px-5 py-2 text-xs font-medium text-[#FAF8F4] dark:bg-[#D9C5A0] dark:text-[#171614]">Submit Support Ticket</button>
+              </form>
+              <div className="space-y-3">
+                {tickets.map((t) => (
+                  <div key={t.id} className="rounded-xl border border-[#E6E0D6] bg-white p-4 text-xs dark:border-[#2C2924] dark:bg-[#171512]">
+                    <div className="flex justify-between">
+                      <span className="font-mono font-semibold">{t.ticketNumber} · {t.subject}</span>
+                      <span className="font-semibold text-[#B08D57]">{t.status}</span>
+                    </div>
+                    <p className="mt-1 text-[#656058]">{t.message}</p>
+                    {t.adminReply && (
+                      <div className="mt-2 rounded bg-[#FAF8F4] p-2.5 text-[#171614] dark:bg-[#1E1B17] dark:text-[#F4F1EB]">
+                        <span className="font-semibold">Atelier Reply:</span> {t.adminReply}
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
             </div>
           )}
         </div>

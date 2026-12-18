@@ -2,7 +2,10 @@ import { useEffect, useMemo, useState } from 'react';
 import {
   ArrowRight,
   Check,
+  Gift,
   Heart,
+  Instagram,
+  MessageCircle,
   Minus,
   Plus,
   Search,
@@ -44,6 +47,22 @@ interface Props {
 }
 
 const HERO_IMG = '/src/assets/images/hero_boutique_banner_1797614398831.jpg';
+const LOOKBOOK_IMAGES = [
+  { src: '/src/assets/images/hero_boutique_banner_1797614398831.jpg', label: 'Indiranagar Salon' },
+  { src: '/src/assets/images/prod_banarasi_saree_1797614399750.jpg', label: 'Kashi Banarasi' },
+  { src: '/src/assets/images/prod_chanderi_kurti_1797614398784.jpg', label: 'Chanderi Edit' },
+  { src: '/src/assets/images/prod_bridal_lehenga_1797614399983.jpg', label: 'Bridal Couture' },
+  { src: '/src/assets/images/prod_ivory_dress_1797614399945.jpg', label: 'Ivory Resort' },
+  { src: '/src/assets/images/prod_blouse_accessories_1797614400936.jpg', label: 'Zari Finishing' },
+];
+
+interface BannerRow {
+  slot: string;
+  title: string;
+  subtitle: string | null;
+  ctaLabel: string | null;
+  isActive: boolean;
+}
 
 const POLICY_COPY: Record<string, { title: string; body: string }> = {
   about: {
@@ -126,9 +145,13 @@ export default function StorefrontView({
   const [addrStateCode, setAddrStateCode] = useState('29');
   const [addrPincode, setAddrPincode] = useState('560038');
   const [payMethod, setPayMethod] = useState<'UPI' | 'CREDIT_CARD' | 'DEBIT_CARD' | 'BANK_TRANSFER' | 'CASH'>('UPI');
+  const [banners, setBanners] = useState<BannerRow[]>([]);
   const [couponInput, setCouponInput] = useState('');
   const [appliedCoupon, setAppliedCoupon] = useState<{ code: string; discountAmount: number; description: string } | null>(null);
   const [couponError, setCouponError] = useState('');
+  const [giftCardInput, setGiftCardInput] = useState('');
+  const [appliedGiftCard, setAppliedGiftCard] = useState<{ code: string; balance: number } | null>(null);
+  const [giftCardError, setGiftCardError] = useState('');
   const [checkoutBusy, setCheckoutBusy] = useState(false);
   const [checkoutError, setCheckoutError] = useState('');
   const [confirmedOrder, setConfirmedOrder] = useState<Order | null>(null);
@@ -144,6 +167,38 @@ export default function StorefrontView({
       if (!custPhone && user.phone) setCustPhone(user.phone);
     }
   }, [user]);
+
+  useEffect(() => {
+    fetch('/api/banners')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (d?.banners) setBanners(d.banners);
+      })
+      .catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    let key = '';
+    try {
+      key = sessionStorage.getItem('zi_cart_session') ?? '';
+      if (!key) {
+        key = `cart-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+        sessionStorage.setItem('zi_cart_session', key);
+      }
+    } catch {
+      return;
+    }
+    const timer = setTimeout(() => {
+      maybeAuthFetch('/api/carts/heartbeat', {
+        method: 'POST',
+        body: JSON.stringify({
+          sessionKey: key,
+          items: cart.map((c) => ({ name: c.productName, qty: c.quantity, price: c.unitPrice })),
+        }),
+      }).catch(() => {});
+    }, 900);
+    return () => clearTimeout(timer);
+  }, [cart]);
 
   const filteredProducts = useMemo(() => {
     let list = [...products];
@@ -210,6 +265,8 @@ export default function StorefrontView({
   }, [cart, cartSubtotal, appliedCoupon]);
 
   const estGrandTotal = Math.round(cartSubtotal - (appliedCoupon?.discountAmount ?? 0) + estTax + shippingFee);
+  const estGiftCardApplied = appliedGiftCard ? Math.min(appliedGiftCard.balance, Math.max(0, estGrandTotal)) : 0;
+  const estPayable = Math.max(0, estGrandTotal - estGiftCardApplied);
 
   const handleApplyCoupon = async () => {
     setCouponError('');
@@ -228,6 +285,23 @@ export default function StorefrontView({
     setAppliedCoupon(data.coupon);
   };
 
+  const handleApplyGiftCard = async () => {
+    setGiftCardError('');
+    if (!giftCardInput.trim()) return;
+    const res = await fetch('/api/gift-cards/validate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ code: giftCardInput.trim() }),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      setAppliedGiftCard(null);
+      setGiftCardError(data.error ?? 'Invalid gift card');
+      return;
+    }
+    setAppliedGiftCard({ code: data.giftCard.code, balance: Number(data.giftCard.balance) });
+  };
+
   const handleCheckoutSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setCheckoutError('');
@@ -242,6 +316,7 @@ export default function StorefrontView({
           address: { line1: addrLine1, city: addrCity, state: stateName, stateCode: addrStateCode, pincode: addrPincode },
           paymentMethod: payMethod,
           couponCode: appliedCoupon?.code ?? '',
+          giftCardCode: appliedGiftCard?.code ?? '',
         }),
       });
       const data = await res.json();
@@ -252,6 +327,8 @@ export default function StorefrontView({
       setConfirmedOrder(data.order);
       onClearCart();
       setAppliedCoupon(null);
+      setAppliedGiftCard(null);
+      setGiftCardInput('');
       setCheckoutOpen(false);
       setCartOpen(false);
     } catch {
@@ -336,8 +413,23 @@ export default function StorefrontView({
     setCompareIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : prev.length < 3 ? [...prev, id] : prev));
   };
 
+  const announcementBanner = banners.find((b) => b.slot === 'ANNOUNCEMENT' && b.isActive);
+  const heroBanner = banners.find((b) => b.slot === 'HERO' && b.isActive);
+  const whatsappDigits = (settings?.phone ?? '918041238900').replace(/\D/g, '') || '918041238900';
+  const relatedProducts = activeProduct
+    ? products.filter((p) => p.categoryId === activeProduct.categoryId && p.id !== activeProduct.id).slice(0, 3)
+    : [];
+
   return (
     <div className="min-h-screen bg-[#FAF8F4] text-[#171614] dark:bg-[#11100E] dark:text-[#F4F1EB]">
+      {/* Optional Slim Announcement Strip */}
+      {announcementBanner && (
+        <div className="bg-[#171614] px-4 py-1.5 text-center text-[11px] font-medium tracking-wide text-[#E6D5B8]">
+          {announcementBanner.title}
+          {announcementBanner.subtitle ? ` · ${announcementBanner.subtitle}` : ''}
+        </div>
+      )}
+
       {/* Section 1: Editorial Campaign Hero */}
       <section className="relative h-[540px] w-full overflow-hidden md:h-[620px]">
         <img
@@ -355,17 +447,17 @@ export default function StorefrontView({
             className="mt-3 max-w-xl font-display text-5xl font-medium leading-[1.06] text-[#FAF8F4] md:text-6xl"
             style={{ textWrap: 'balance' }}
           >
-            Handwoven silk, tailored for quiet permanence
+            {heroBanner?.title ?? 'Handwoven silk, tailored for quiet permanence'}
           </h1>
           <p className="mt-4 max-w-md text-sm leading-relaxed text-[#EBE5DA]">
-            Small-batch Banarasi sarees, Chanderi kurtis, and bridal ensembles finished by master karigars—available online and in our flagship salons.
+            {heroBanner?.subtitle ?? 'Small-batch Banarasi sarees, Chanderi kurtis, and bridal ensembles finished by master karigars—available online and in our flagship salons.'}
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-4">
             <a
               href="#catalog"
               className="flex items-center gap-2 bg-[#FAF8F4] px-6 py-3 text-xs font-semibold tracking-wider text-[#171614] transition-colors hover:bg-[#D9C5A0]"
             >
-              Explore Collection
+              {heroBanner?.ctaLabel ?? 'Explore Collection'}
               <ArrowRight className="h-3.5 w-3.5" />
             </a>
             <button
@@ -609,6 +701,42 @@ export default function StorefrontView({
         </div>
       </section>
 
+      {/* Section 4: Curated Atelier Lookbook & Social Journal */}
+      <section className="mx-auto max-w-7xl px-6 py-16">
+        <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p className="flex items-center gap-1.5 text-xs text-[#656058] dark:text-[#ADA599]">
+              <Instagram className="h-3.5 w-3.5 text-[#B08D57]" /> @zariandivory · Lookbook
+            </p>
+            <h2 className="mt-1 font-display text-3xl font-medium">Seen in the Salon</h2>
+          </div>
+          <a
+            href={`https://wa.me/${whatsappDigits}?text=${encodeURIComponent('Hello Zari & Ivory! I would like styling assistance.')}`}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-1.5 border border-[#171614] px-4 py-2 text-xs font-medium transition-colors hover:bg-[#171614] hover:text-[#FAF8F4] dark:border-[#D9C5A0] dark:hover:bg-[#D9C5A0] dark:hover:text-[#171614]"
+          >
+            <MessageCircle className="h-3.5 w-3.5" />
+            WhatsApp Stylist
+          </a>
+        </div>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+          {LOOKBOOK_IMAGES.map((img) => (
+            <div key={img.label} className="group relative aspect-[3/4] overflow-hidden bg-[#ECE7DD]">
+              <img
+                src={img.src}
+                alt={img.label}
+                referrerPolicy="no-referrer"
+                className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+              />
+              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/65 to-transparent px-3 py-2 text-[11px] font-medium text-[#FAF8F4]">
+                {img.label}
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
       {/* Footer */}
       <footer className="bg-[#171614] text-[#EBE5DA]">
         <div className="mx-auto grid max-w-7xl grid-cols-1 gap-10 px-6 py-14 md:grid-cols-4">
@@ -617,6 +745,14 @@ export default function StorefrontView({
             <p className="mt-2 max-w-sm text-xs leading-relaxed text-[#ADA599]">
               {settings?.address}, {settings?.city}, {settings?.state} · {settings?.phone}
             </p>
+            <a
+              href={`https://wa.me/${whatsappDigits}`}
+              target="_blank"
+              rel="noreferrer"
+              className="mt-3 inline-flex items-center gap-1.5 text-xs text-[#D9C5A0] hover:underline"
+            >
+              <MessageCircle className="h-3.5 w-3.5" /> Chat on WhatsApp
+            </a>
             <form onSubmit={handleNewsletter} className="mt-5 flex max-w-sm gap-2">
               <input
                 type="email"
@@ -818,7 +954,7 @@ export default function StorefrontView({
                 </div>
               </div>
 
-              <div className="mt-6 flex gap-3">
+              <div className="mt-6 flex flex-wrap gap-3">
                 <button
                   disabled={!selectedVariant || selectedVariant.stockQty - selectedVariant.reservedQty <= 0}
                   onClick={() => {
@@ -843,6 +979,31 @@ export default function StorefrontView({
                   className="flex-1 bg-[#171614] py-3 text-xs font-semibold tracking-wider text-[#FAF8F4] transition-colors hover:bg-[#2F2B25] disabled:opacity-40 dark:bg-[#D9C5A0] dark:text-[#171614]"
                 >
                   Add to Bag
+                </button>
+                <button
+                  disabled={!selectedVariant || selectedVariant.stockQty - selectedVariant.reservedQty <= 0}
+                  onClick={() => {
+                    if (!selectedVariant) return;
+                    onAddToCart({
+                      productId: activeProduct.id,
+                      variantId: selectedVariant.id,
+                      productName: activeProduct.name,
+                      imageUrl: activeProduct.imageUrl,
+                      sku: selectedVariant.sku,
+                      hsnCode: activeProduct.hsnCode,
+                      size: selectedVariant.size,
+                      color: selectedVariant.color,
+                      unitPrice: Number(selectedVariant.priceOverride ?? activeProduct.discountPrice ?? activeProduct.price),
+                      taxRate: Number(activeProduct.taxRate ?? 12),
+                      quantity: 1,
+                      maxStock: Math.max(1, selectedVariant.stockQty - selectedVariant.reservedQty),
+                    });
+                    setActiveProduct(null);
+                    setCheckoutOpen(true);
+                  }}
+                  className="border border-[#171614] px-5 py-3 text-xs font-semibold tracking-wider transition-colors hover:bg-[#EDE8DE] disabled:opacity-40 dark:border-[#D9C5A0] dark:hover:bg-[#2A2621]"
+                >
+                  Buy Now
                 </button>
                 <button
                   onClick={() => onToggleWishlist(activeProduct.id)}
@@ -907,6 +1068,31 @@ export default function StorefrontView({
                   {reviewMsg && <p className="text-xs text-[#B08D57]">{reviewMsg}</p>}
                 </form>
               </div>
+
+              {/* Related Pieces */}
+              {relatedProducts.length > 0 && (
+                <div className="mt-6 border-t border-[#E6E0D6] pt-4 dark:border-[#2C2924]">
+                  <h4 className="mb-3 text-xs font-semibold">You May Also Like</h4>
+                  <div className="grid grid-cols-3 gap-2.5">
+                    {relatedProducts.map((rp) => (
+                      <button
+                        key={rp.id}
+                        type="button"
+                        onClick={() => openProduct(rp)}
+                        className="text-left group"
+                      >
+                        <div className="aspect-[3/4] overflow-hidden bg-[#ECE7DD]">
+                          {rp.imageUrl && (
+                            <img src={rp.imageUrl} alt={rp.name} referrerPolicy="no-referrer" className="h-full w-full object-cover group-hover:scale-105 transition-transform" />
+                          )}
+                        </div>
+                        <p className="mt-1 truncate text-[11px] font-medium">{rp.name}</p>
+                        <p className="text-[11px] text-[#656058] tabular-nums">{formatINR(rp.discountPrice ?? rp.price)}</p>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
           </div>
         </div>
@@ -981,6 +1167,33 @@ export default function StorefrontView({
                       </p>
                     )}
                   </div>
+                  {/* Gift Card Box */}
+                  <div className="pt-1">
+                    <div className="flex gap-2">
+                      <div className="relative flex-1">
+                        <Gift className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#B08D57]" />
+                        <input
+                          value={giftCardInput}
+                          onChange={(e) => setGiftCardInput(e.target.value)}
+                          placeholder="Gift card (e.g. GIFT5000)"
+                          className="w-full rounded border border-[#DDD6C9] bg-white py-2 pl-8 pr-3 text-xs uppercase outline-none dark:border-[#34302A] dark:bg-[#1F1C18]"
+                        />
+                      </div>
+                      <button
+                        type="button"
+                        onClick={handleApplyGiftCard}
+                        className="border border-[#171614] px-3 py-2 text-xs font-medium dark:border-[#D9C5A0]"
+                      >
+                        Check
+                      </button>
+                    </div>
+                    {giftCardError && <p className="mt-1 text-[11px] text-[#A13E3F]">{giftCardError}</p>}
+                    {appliedGiftCard && (
+                      <p className="mt-1 flex items-center gap-1 text-[11px] text-[#2F6F4E]">
+                        <Check className="h-3 w-3" /> {appliedGiftCard.code} applied (Balance {formatINR(appliedGiftCard.balance)})
+                      </p>
+                    )}
+                  </div>
                 </div>
               )}
             </div>
@@ -994,9 +1207,12 @@ export default function StorefrontView({
                   )}
                   <div className="flex justify-between"><span className="text-[#656058]">Estimated GST</span><span className="tabular-nums">{formatINR(estTax)}</span></div>
                   <div className="flex justify-between"><span className="text-[#656058]">Shipping</span><span className="tabular-nums">{shippingFee === 0 ? 'Complimentary' : formatINR(shippingFee)}</span></div>
+                  {estGiftCardApplied > 0 && (
+                    <div className="flex justify-between text-[#2F6F4E]"><span>Gift Card ({appliedGiftCard?.code})</span><span className="tabular-nums">− {formatINR(estGiftCardApplied)}</span></div>
+                  )}
                   <div className="flex justify-between border-t border-[#E6E0D6] pt-2 text-sm font-semibold dark:border-[#2C2924]">
-                    <span>Estimated Total</span>
-                    <span className="tabular-nums">{formatINR(estGrandTotal)}</span>
+                    <span>Estimated Payable</span>
+                    <span className="tabular-nums">{formatINR(estPayable)}</span>
                   </div>
                 </div>
                 <button
@@ -1073,8 +1289,8 @@ export default function StorefrontView({
             </div>
             <div className="mt-5 flex items-center justify-between border-t border-[#E6E0D6] pt-4 dark:border-[#2C2924]">
               <div>
-                <p className="text-[11px] text-[#656058]">Total Payable</p>
-                <p className="text-xl font-semibold tabular-nums">{formatINR(estGrandTotal)}</p>
+                <p className="text-[11px] text-[#656058]">Total Payable{estGiftCardApplied > 0 ? ' (after gift card)' : ''}</p>
+                <p className="text-xl font-semibold tabular-nums">{formatINR(estPayable)}</p>
               </div>
               <button
                 type="submit"

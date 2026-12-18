@@ -18,9 +18,12 @@ import {
   BarChart3,
   Boxes,
   Calculator,
+  CreditCard,
   Download,
   FileText,
   LayoutDashboard,
+  Megaphone,
+  MessageSquare,
   Package,
   Plus,
   QrCode,
@@ -62,11 +65,18 @@ import {
 import { authFetch } from '../lib/firebase.ts';
 import PosTerminal from './PosTerminal.tsx';
 import ProductQrModal from './ProductQrModal.tsx';
+import {
+  CustomerCrmDrawer,
+  MarketingCmsPanel,
+  PaymentsLedgerPanel,
+  SupportNotificationsPanel,
+} from './AdminExtraPanels.tsx';
 
 type Section =
   | 'dashboard'
   | 'pos'
   | 'orders'
+  | 'payments'
   | 'products'
   | 'inventory'
   | 'purchases'
@@ -74,7 +84,9 @@ type Section =
   | 'expenses'
   | 'returns'
   | 'coupons'
+  | 'marketing'
   | 'employees'
+  | 'support'
   | 'reports'
   | 'settings'
   | 'audit';
@@ -137,6 +149,12 @@ export default function AdminDashboard({
   const [payModalOrder, setPayModalOrder] = useState<Order | null>(null);
   const [payAmount, setPayAmount] = useState('');
   const [payMethod, setPayMethod] = useState('UPI');
+  const [crmCustomerId, setCrmCustomerId] = useState<number | null>(null);
+  const [newVariant, setNewVariant] = useState({ productId: products[0]?.id ?? 0, size: 'L', color: 'Champagne', stockQty: '5' });
+  const [supPayModal, setSupPayModal] = useState<Supplier | null>(null);
+  const [supPayAmount, setSupPayAmount] = useState('');
+  const [supPayMethod, setSupPayMethod] = useState('BANK_TRANSFER');
+  const [newBranch, setNewBranch] = useState({ code: '', name: '', address: '', city: '', state: 'Karnataka', phone: '' });
 
   const notify = (msg: string) => {
     setToast(msg);
@@ -215,6 +233,7 @@ export default function AdminDashboard({
     { key: 'dashboard', label: 'Overview', icon: LayoutDashboard },
     { key: 'pos', label: 'POS Billing', icon: Calculator },
     { key: 'orders', label: 'Sales & Invoices', icon: Receipt },
+    { key: 'payments', label: 'Payments Ledger', icon: CreditCard },
     { key: 'products', label: 'Products & Categories', icon: Package },
     { key: 'inventory', label: 'Inventory & Stock', icon: Boxes },
     { key: 'purchases', label: 'Purchases & Suppliers', icon: Truck },
@@ -222,7 +241,9 @@ export default function AdminDashboard({
     { key: 'expenses', label: 'Expenses & P&L', icon: Wallet },
     { key: 'returns', label: 'Returns & Refunds', icon: RotateCcw },
     { key: 'coupons', label: 'Offers & Coupons', icon: Tag },
+    { key: 'marketing', label: 'CMS & Gift Cards', icon: Megaphone },
     { key: 'employees', label: 'Employees', icon: UserCog },
+    { key: 'support', label: 'Support & Alerts', icon: MessageSquare },
     { key: 'reports', label: 'Reports & Export', icon: BarChart3 },
     { key: 'settings', label: 'Settings & Tax', icon: Settings },
     { key: 'audit', label: 'Audit Logs', icon: ShieldCheck },
@@ -413,6 +434,48 @@ export default function AdminDashboard({
     }
   };
 
+  const handleAddVariant = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newVariant.productId) return;
+    const res = await authFetch(`/api/admin/products/${newVariant.productId}/variants`, {
+      method: 'POST',
+      body: JSON.stringify({ size: newVariant.size, color: newVariant.color, stockQty: Number(newVariant.stockQty) }),
+    });
+    const d = await res.json();
+    if (!res.ok) return notify(d.error ?? 'Could not add variant.');
+    notify('Variant added.');
+    onRefreshStorefront();
+    loadSectionData();
+  };
+
+  const handleSupplierPayment = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!supPayModal) return;
+    const res = await authFetch(`/api/admin/suppliers/${supPayModal.id}/payments`, {
+      method: 'POST',
+      body: JSON.stringify({ method: supPayMethod, amount: Number(supPayAmount) }),
+    });
+    if (res.ok) {
+      setSupPayModal(null);
+      setSupPayAmount('');
+      notify('Supplier payable settled.');
+      loadSectionData();
+    }
+  };
+
+  const handleAddBranch = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const res = await authFetch('/api/admin/branches', {
+      method: 'POST',
+      body: JSON.stringify(newBranch),
+    });
+    const d = await res.json();
+    if (!res.ok) return notify(d.error ?? 'Could not create branch.');
+    setNewBranch({ code: '', name: '', address: '', city: '', state: 'Karnataka', phone: '' });
+    notify('Boutique branch added.');
+    onRefreshStorefront();
+  };
+
   const filteredOrders = orders.filter((o) => {
     if (orderSourceFilter !== 'ALL' && o.source !== orderSourceFilter) return false;
     if (!orderSearch.trim()) return true;
@@ -568,7 +631,7 @@ export default function AdminDashboard({
               </div>
             </div>
 
-            <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+            <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
               <div className="rounded-xl border border-[#E6E0D6] bg-white p-5 dark:border-[#2C2924] dark:bg-[#171512]">
                 <h3 className="text-sm font-semibold">Payment Method Breakdown</h3>
                 <div className="mt-4 h-52">
@@ -579,6 +642,28 @@ export default function AdminDashboard({
                       <YAxis tick={{ fontSize: 10 }} />
                       <Tooltip formatter={(v: any) => formatINR(v)} />
                       <Bar dataKey="amount" fill="#171614" radius={[4, 4, 0, 0]} />
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
+              </div>
+
+              <div className="rounded-xl border border-[#E6E0D6] bg-white p-5 dark:border-[#2C2924] dark:bg-[#171512]">
+                <h3 className="text-sm font-semibold">Revenue, Profit vs Expenses</h3>
+                <div className="mt-4 h-52">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart
+                      data={[
+                        { label: 'Revenue', amount: Number(kpis?.totalSales ?? 0) },
+                        { label: 'Gross Profit', amount: Number(kpis?.grossProfit ?? 0) },
+                        { label: 'Expenses', amount: Number(kpis?.totalExpenses ?? 0) },
+                        { label: 'Net Profit', amount: Math.max(0, Number(kpis?.netProfit ?? 0)) },
+                      ]}
+                    >
+                      <CartesianGrid strokeDasharray="3 3" stroke="#E6E0D6" />
+                      <XAxis dataKey="label" tick={{ fontSize: 10 }} />
+                      <YAxis tick={{ fontSize: 10 }} />
+                      <Tooltip formatter={(v: any) => formatINR(v)} />
+                      <Bar dataKey="amount" fill="#B08D57" radius={[4, 4, 0, 0]} />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
@@ -714,6 +799,9 @@ export default function AdminDashboard({
           </div>
         )}
 
+        {/* PAYMENTS LEDGER */}
+        {section === 'payments' && <PaymentsLedgerPanel />}
+
         {/* PRODUCTS & CATEGORIES */}
         {section === 'products' && (
           <div className="space-y-6">
@@ -755,6 +843,20 @@ export default function AdminDashboard({
                 </div>
               </form>
             </div>
+
+            {/* Add Variant to Existing Product */}
+            <form onSubmit={handleAddVariant} className="grid grid-cols-2 gap-3 rounded-xl border border-[#E6E0D6] bg-white p-5 sm:grid-cols-5 dark:border-[#2C2924] dark:bg-[#171512]">
+              <select required value={newVariant.productId} onChange={(e) => setNewVariant({ ...newVariant, productId: Number(e.target.value) })} className="col-span-2 rounded border border-[#D7CFC1] px-3 py-2 text-xs dark:border-[#34302A] dark:bg-[#1F1C18]">
+                <option value={0}>Select product to add variant...</option>
+                {products.map((p) => <option key={p.id} value={p.id}>{p.name} ({p.sku})</option>)}
+              </select>
+              <input required value={newVariant.size} onChange={(e) => setNewVariant({ ...newVariant, size: e.target.value })} placeholder="Size" className="rounded border border-[#D7CFC1] px-3 py-2 text-xs dark:border-[#34302A] dark:bg-[#1F1C18]" />
+              <input required value={newVariant.color} onChange={(e) => setNewVariant({ ...newVariant, color: e.target.value })} placeholder="Colour" className="rounded border border-[#D7CFC1] px-3 py-2 text-xs dark:border-[#34302A] dark:bg-[#1F1C18]" />
+              <div className="flex gap-2">
+                <input required type="number" min={0} value={newVariant.stockQty} onChange={(e) => setNewVariant({ ...newVariant, stockQty: e.target.value })} placeholder="Qty" className="w-20 rounded border border-[#D7CFC1] px-2 py-2 text-xs dark:border-[#34302A] dark:bg-[#1F1C18]" />
+                <button type="submit" className="flex-1 rounded bg-[#171614] px-3 py-2 text-xs font-medium text-[#FAF8F4] dark:bg-[#D9C5A0] dark:text-[#171614]">+ Variant</button>
+              </div>
+            </form>
 
             <div className="overflow-x-auto rounded-xl border border-[#E6E0D6] bg-white dark:border-[#2C2924] dark:bg-[#171512]">
               <table className="w-full text-left text-xs">
@@ -920,9 +1022,23 @@ export default function AdminDashboard({
                 <h3 className="mb-3 text-sm font-semibold">Suppliers &amp; Payable Balances</h3>
                 <div className="divide-y divide-[#EDE8DE] text-xs dark:divide-[#26231E]">
                   {suppliers.map((s) => (
-                    <div key={s.id} className="flex justify-between py-2.5">
+                    <div key={s.id} className="flex items-center justify-between py-2.5">
                       <div><p className="font-medium">{s.name}</p><p className="text-[10px] text-[#656058]">{s.phone} · {s.gstin ?? 'Unregistered'}</p></div>
-                      <span className="font-semibold tabular-nums text-[#A13E3F]">{formatINR(s.currentBalance)}</span>
+                      <div className="text-right">
+                        <p className="font-semibold tabular-nums text-[#A13E3F]">{formatINR(s.currentBalance)}</p>
+                        {Number(s.currentBalance) > 0 && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setSupPayModal(s);
+                              setSupPayAmount(String(s.currentBalance));
+                            }}
+                            className="text-[11px] font-medium text-[#B08D57] underline"
+                          >
+                            Settle Payable
+                          </button>
+                        )}
+                      </div>
                     </div>
                   ))}
                 </div>
@@ -960,8 +1076,13 @@ export default function AdminDashboard({
                 </thead>
                 <tbody className="divide-y divide-[#EDE8DE] dark:divide-[#26231E]">
                   {customers.map((c) => (
-                    <tr key={c.id}>
-                      <td className="px-4 py-3"><p className="font-medium">{c.name}</p><p className="text-[10px] text-[#656058]">{c.phone} · {c.email ?? ''}</p></td>
+                    <tr key={c.id} className="hover:bg-[#FAF8F4]/70 dark:hover:bg-[#1E1B17]/60">
+                      <td className="px-4 py-3">
+                        <button onClick={() => setCrmCustomerId(c.id)} className="text-left font-medium text-[#171614] hover:text-[#B08D57] underline underline-offset-2 dark:text-[#F4F1EB]">
+                          {c.name}
+                        </button>
+                        <p className="text-[10px] text-[#656058]">{c.phone} · {c.email ?? ''}</p>
+                      </td>
                       <td className="px-4 py-3 font-semibold text-[#B08D57]">{c.segment}</td>
                       <td className="px-4 py-3 text-right tabular-nums">{c.totalOrders}</td>
                       <td className="px-4 py-3 text-right font-semibold tabular-nums">{formatINR(c.totalSpent)}</td>
@@ -1082,6 +1203,9 @@ export default function AdminDashboard({
           </div>
         )}
 
+        {/* WEBSITE CMS, GIFT CARDS & MARKETING */}
+        {section === 'marketing' && <MarketingCmsPanel notify={notify} />}
+
         {/* EMPLOYEES */}
         {section === 'employees' && (
           <div className="space-y-6">
@@ -1129,6 +1253,9 @@ export default function AdminDashboard({
             </div>
           </div>
         )}
+
+        {/* SUPPORT TICKETS & NOTIFICATIONS */}
+        {section === 'support' && <SupportNotificationsPanel notify={notify} />}
 
         {/* REPORTS & CSV EXPORTS */}
         {section === 'reports' && (
@@ -1257,6 +1384,27 @@ export default function AdminDashboard({
               </div>
             </div>
 
+            {/* Branches Management */}
+            <div className="rounded-xl border border-[#E6E0D6] bg-white p-5 dark:border-[#2C2924] dark:bg-[#171512]">
+              <h3 className="mb-3 text-sm font-semibold">Boutique Branches ({branches.length})</h3>
+              <form onSubmit={handleAddBranch} className="mb-4 grid grid-cols-2 gap-2 sm:grid-cols-6">
+                <input required value={newBranch.code} onChange={(e) => setNewBranch({ ...newBranch, code: e.target.value.toUpperCase() })} placeholder="Code (MUM)" className="rounded border border-[#D7CFC1] px-2.5 py-1.5 font-mono text-xs uppercase dark:border-[#34302A] dark:bg-[#1F1C18]" />
+                <input required value={newBranch.name} onChange={(e) => setNewBranch({ ...newBranch, name: e.target.value })} placeholder="Branch Name" className="rounded border border-[#D7CFC1] px-2.5 py-1.5 text-xs dark:border-[#34302A] dark:bg-[#1F1C18]" />
+                <input required value={newBranch.address} onChange={(e) => setNewBranch({ ...newBranch, address: e.target.value })} placeholder="Address" className="rounded border border-[#D7CFC1] px-2.5 py-1.5 text-xs dark:border-[#34302A] dark:bg-[#1F1C18]" />
+                <input required value={newBranch.city} onChange={(e) => setNewBranch({ ...newBranch, city: e.target.value })} placeholder="City" className="rounded border border-[#D7CFC1] px-2.5 py-1.5 text-xs dark:border-[#34302A] dark:bg-[#1F1C18]" />
+                <input required value={newBranch.phone} onChange={(e) => setNewBranch({ ...newBranch, phone: e.target.value })} placeholder="Phone" className="rounded border border-[#D7CFC1] px-2.5 py-1.5 text-xs dark:border-[#34302A] dark:bg-[#1F1C18]" />
+                <button type="submit" className="rounded bg-[#171614] px-3 py-1.5 text-xs font-medium text-[#FAF8F4] dark:bg-[#D9C5A0] dark:text-[#171614]">Add Branch</button>
+              </form>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                {branches.map((b) => (
+                  <div key={b.id} className="rounded-lg border border-[#EDE8DE] p-3 text-xs dark:border-[#26231E]">
+                    <p className="font-semibold">{b.name} <span className="font-mono text-[10px] text-[#B08D57]">({b.code})</span></p>
+                    <p className="mt-0.5 text-[#656058]">{b.address}, {b.city} · {b.phone}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+
             {usersList.length > 0 && (
               <div className="overflow-x-auto rounded-xl border border-[#E6E0D6] bg-white p-5 dark:border-[#2C2924] dark:bg-[#171512]">
                 <h3 className="mb-3 text-sm font-semibold">User Access &amp; Role Management (RBAC)</h3>
@@ -1337,6 +1485,36 @@ export default function AdminDashboard({
             </div>
           </form>
         </div>
+      )}
+
+      {/* Supplier Payment Modal */}
+      {supPayModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs">
+          <form onSubmit={handleSupplierPayment} className="w-full max-w-sm space-y-3 rounded-xl border border-[#E6E0D6] bg-white p-5 shadow-2xl dark:border-[#2C2924] dark:bg-[#171512]">
+            <h4 className="text-sm font-semibold">Settle Supplier Payable · {supPayModal.name}</h4>
+            <p className="text-xs text-[#656058]">Outstanding Payable: {formatINR(supPayModal.currentBalance)}</p>
+            <select value={supPayMethod} onChange={(e) => setSupPayMethod(e.target.value)} className="w-full rounded border border-[#D7CFC1] px-3 py-2 text-xs dark:border-[#34302A] dark:bg-[#1F1C18]">
+              <option value="BANK_TRANSFER">Bank Transfer</option>
+              <option value="UPI">UPI</option>
+              <option value="CASH">Cash</option>
+              <option value="CHEQUE">Cheque</option>
+            </select>
+            <input required type="number" step="0.01" min={1} value={supPayAmount} onChange={(e) => setSupPayAmount(e.target.value)} className="w-full rounded border border-[#D7CFC1] px-3 py-2 text-xs tabular-nums dark:border-[#34302A] dark:bg-[#1F1C18]" />
+            <div className="flex gap-2">
+              <button type="submit" className="flex-1 rounded bg-[#171614] py-2 text-xs font-medium text-[#FAF8F4] dark:bg-[#D9C5A0] dark:text-[#171614]">Pay Supplier</button>
+              <button type="button" onClick={() => setSupPayModal(null)} className="rounded border border-[#D7CFC1] px-4 py-2 text-xs">Cancel</button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {/* Customer CRM Drawer */}
+      {crmCustomerId !== null && (
+        <CustomerCrmDrawer
+          customerId={crmCustomerId}
+          onClose={() => setCrmCustomerId(null)}
+          notify={notify}
+        />
       )}
 
       {/* Printable Garment QR / Barcode Modal */}

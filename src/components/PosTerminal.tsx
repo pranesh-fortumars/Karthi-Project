@@ -298,6 +298,25 @@ export default function PosTerminal({
     }
   };
 
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'F2') {
+        e.preventDefault();
+        barcodeRef.current?.focus();
+      } else if (e.key === 'F8') {
+        e.preventDefault();
+        if (!busy && lines.length > 0) {
+          void handleGenerateBill();
+        }
+      } else if (e.key === 'Escape') {
+        setVariantPicker(null);
+        setShowNewCust(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  });
+
   return (
     <div className="grid min-h-[calc(100vh-110px)] grid-cols-1 gap-5 lg:grid-cols-12">
       {/* Left: Catalog & Barcode Scanner */}
@@ -407,7 +426,7 @@ export default function PosTerminal({
         <div className="flex items-center justify-between border-b border-[#E6E0D6] pb-3 dark:border-[#2C2924]">
           <div>
             <h3 className="text-sm font-semibold">POS Billing Counter</h3>
-            <p className="text-[11px] text-[#656058]">Next Invoice · {settings?.invoicePrefix ?? 'ZI'}-{settings?.nextInvoiceSeq ?? '—'}</p>
+            <p className="text-[11px] text-[#656058]">Next Invoice · {settings?.invoicePrefix ?? 'ZI'}-{settings?.nextInvoiceSeq ?? '—'} · F2 Scan · F8 Bill</p>
           </div>
           <label className="flex cursor-pointer items-center gap-2 text-xs font-medium">
             <input

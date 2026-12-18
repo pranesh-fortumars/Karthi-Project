@@ -285,6 +285,11 @@ export default function App() {
           products={products}
           wishlistIds={wishlistIds}
           onToggleWishlist={handleToggleWishlist}
+          onAddToCart={(item) => {
+            handleAddToCart(item);
+            setView('store');
+            setOpenCartSignal((s) => s + 1);
+          }}
           onOpenInvoice={(ord) => setActiveInvoice(ord)}
           onUserUpdated={setUser}
           onBackToShop={() => setView('store')}

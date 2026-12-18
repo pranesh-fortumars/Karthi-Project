@@ -8,6 +8,7 @@ import {
   customers,
   employees,
   expenses,
+  giftCards,
   orderItems,
   orders,
   payments,
@@ -21,6 +22,7 @@ import {
   suppliers,
   taxRates,
   auditLogs,
+  websiteBanners,
 } from './schema.ts';
 
 const IMG = {
@@ -44,7 +46,43 @@ export async function ensureSeeded(): Promise<void> {
   return seedPromise;
 }
 
+async function seedExtras(): Promise<void> {
+  await db
+    .insert(websiteBanners)
+    .values([
+      {
+        slot: 'ANNOUNCEMENT',
+        title: 'Complimentary insured shipping across India on orders above ₹5,000',
+        subtitle: 'Use WELCOME10 for 10% off your first boutique order',
+        ctaLabel: 'Shop New Arrivals',
+        isActive: true,
+      },
+      {
+        slot: 'HERO',
+        title: 'Handwoven silk, tailored for quiet permanence',
+        subtitle: 'Small-batch Banarasi sarees, Chanderi kurtis, and bridal ensembles finished by master karigars—available online and in our flagship salons.',
+        ctaLabel: 'Explore Collection',
+        isActive: true,
+      },
+    ])
+    .onConflictDoNothing();
+
+  await db
+    .insert(giftCards)
+    .values({
+      code: 'GIFT5000',
+      initialBalance: '5000.00',
+      balance: '5000.00',
+      issuedToName: 'Boutique Privilege Card',
+      issuedToEmail: 'concierge@zariandivory.in',
+      expiresOn: '2027-12-31',
+      isActive: true,
+    })
+    .onConflictDoNothing();
+}
+
 async function runSeed(): Promise<void> {
+  await seedExtras();
   // Check if settings & categories already exist
   const catCount = await db.select({ count: sql<number>`count(*)::int` }).from(categories);
   if ((catCount[0]?.count ?? 0) > 0) {

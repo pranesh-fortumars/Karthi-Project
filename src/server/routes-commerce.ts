@@ -8,6 +8,7 @@ import {
   coupons,
   customerAddresses,
   customers,
+  giftCards,
   loyaltyTransactions,
   newsletterSubscribers,
   notifications,
@@ -325,6 +326,7 @@ const onlineCheckoutSchema = z.object({
   }),
   paymentMethod: z.enum(['UPI', 'CREDIT_CARD', 'DEBIT_CARD', 'BANK_TRANSFER', 'CASH']),
   couponCode: z.string().trim().max(40).optional().or(z.literal('')),
+  giftCardCode: z.string().trim().max(40).optional().or(z.literal('')),
   notes: z.string().trim().max(500).optional().or(z.literal('')),
 });
 
@@ -466,8 +468,35 @@ commerceRouter.post('/orders/online-checkout', optionalAuth, async (req: AuthReq
       const grandTotal = Math.round(rawTotal);
       const roundOff = round2(grandTotal - rawTotal);
       const isCOD = data.paymentMethod === 'CASH';
-      const amountPaid = isCOD ? 0 : grandTotal;
-      const balanceDue = round2(grandTotal - amountPaid);
+      let giftCardUsed = 0;
+      let giftCardAppliedCode: string | null = null;
+      if (data.giftCardCode) {
+        const gcCode = data.giftCardCode.toUpperCase();
+        const [card] = await tx
+          .select()
+          .from(giftCards)
+          .where(eq(giftCards.code, gcCode))
+          .limit(1);
+        const todayStr = new Date().toISOString().slice(0, 10);
+        if (card && card.isActive && (!card.expiresOn || todayStr <= card.expiresOn) && Number(card.balance) > 0) {
+          const deduct = round2(Math.min(Number(card.balance), grandTotal));
+          const [updatedCard] = await tx
+            .update(giftCards)
+            .set({ balance: sql`${giftCards.balance} - ${deduct}` })
+            .where(and(eq(giftCards.id, card.id), sql`${giftCards.balance} >= ${deduct}`))
+            .returning();
+          if (updatedCard) {
+            giftCardUsed = deduct;
+            giftCardAppliedCode = gcCode;
+          }
+        }
+      }
+
+      const remainingAfterCard = round2(Math.max(0, grandTotal - giftCardUsed));
+      const onlinePaid = isCOD ? 0 : remainingAfterCard;
+      const amountPaid = round2(giftCardUsed + onlinePaid);
+      const balanceDue = round2(Math.max(0, grandTotal - amountPaid));
+      const paymentStatus = balanceDue <= 0 ? 'PAID' : amountPaid > 0 ? 'PARTIAL' : 'UNPAID';
 
       // Upsert customer CRM profile
       let customerRow;
@@ -530,8 +559,8 @@ commerceRouter.post('/orders/online-checkout', optionalAuth, async (req: AuthReq
           customerId: customerRow.id,
           userId: req.dbUser?.id ?? null,
           status: 'CONFIRMED',
-          paymentStatus: isCOD ? 'UNPAID' : 'PAID',
-          paymentMethod: data.paymentMethod,
+          paymentStatus,
+          paymentMethod: giftCardAppliedCode && onlinePaid > 0 ? 'SPLIT' : giftCardAppliedCode ? 'GIFT_CARD' : data.paymentMethod,
           isGstInvoice: true,
           isInterstate,
           placeOfSupply: `${data.address.state} (${data.address.stateCode})`,
@@ -593,12 +622,25 @@ commerceRouter.post('/orders/online-checkout', optionalAuth, async (req: AuthReq
         });
       }
 
-      if (!isCOD && amountPaid > 0) {
+      if (giftCardUsed > 0 && giftCardAppliedCode) {
+        await tx.insert(payments).values({
+          orderId: order.id,
+          customerId: customerRow.id,
+          method: 'GIFT_CARD',
+          amount: giftCardUsed.toFixed(2),
+          referenceNo: giftCardAppliedCode,
+          status: 'COMPLETED',
+          notes: `Gift card ${giftCardAppliedCode} redeemed`,
+          receivedByUserId: req.dbUser?.id ?? null,
+        });
+      }
+
+      if (!isCOD && onlinePaid > 0) {
         await tx.insert(payments).values({
           orderId: order.id,
           customerId: customerRow.id,
           method: data.paymentMethod,
-          amount: amountPaid.toFixed(2),
+          amount: onlinePaid.toFixed(2),
           referenceNo: `WEB-${order.orderNumber}`,
           status: 'COMPLETED',
           notes: 'Online checkout payment',

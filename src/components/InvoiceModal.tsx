@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import QRCode from 'qrcode';
-import { Download, Printer, X } from 'lucide-react';
+import { Check, Download, Printer, Share2, X } from 'lucide-react';
 import type { Order, StoreSettings } from '../types.ts';
 import { formatDateTime, formatINR } from '../lib/format.ts';
 import { generateInvoicePDF } from '../lib/invoice-pdf.ts';
@@ -17,6 +17,7 @@ export default function InvoiceModal({ order, settings, onClose }: Props) {
   const [mode, setMode] = useState<FormatMode>('A4');
   const [qrUrl, setQrUrl] = useState<string>('');
   const [downloading, setDownloading] = useState(false);
+  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     QRCode.toDataURL(
@@ -38,6 +39,24 @@ export default function InvoiceModal({ order, settings, onClose }: Props) {
 
   const handlePrint = () => {
     window.print();
+  };
+
+  const handleShare = async () => {
+    const storeName = settings?.boutiqueName ?? 'Zari & Ivory';
+    const summary = [
+      `${storeName} — ${order.isGstInvoice ? 'Tax Invoice' : 'Retail Receipt'}`,
+      `Invoice: ${order.invoiceNumber} · Order: ${order.orderNumber}`,
+      `Customer: ${order.customerNameSnapshot}`,
+      `Date: ${formatDateTime(order.createdAt)}`,
+      `Total: ${formatINR(order.grandTotal)} · Paid: ${formatINR(order.amountPaid)}${Number(order.balanceDue) > 0 ? ` · Balance Due: ${formatINR(order.balanceDue)}` : ''}`,
+    ].join('\n');
+    try {
+      await navigator.clipboard.writeText(summary);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2200);
+    } catch {
+      // clipboard blocked in restricted iframes
+    }
   };
 
   const name = settings?.boutiqueName ?? 'Zari & Ivory';
@@ -70,6 +89,13 @@ export default function InvoiceModal({ order, settings, onClose }: Props) {
           </div>
 
           <div className="flex items-center gap-2">
+            <button
+              onClick={handleShare}
+              className="flex items-center gap-1.5 rounded-lg border border-[#D7CFC1] bg-white px-3 py-1.5 text-xs font-medium text-[#171614] transition-colors hover:bg-[#F3EFE8] dark:border-[#3A352E] dark:bg-[#25221D] dark:text-[#F4F1EB]"
+            >
+              {copied ? <Check className="h-3.5 w-3.5 text-[#2F6F4E]" /> : <Share2 className="h-3.5 w-3.5" />}
+              {copied ? 'Copied!' : 'Share'}
+            </button>
             <button
               onClick={handlePrint}
               className="flex items-center gap-1.5 rounded-lg border border-[#D7CFC1] bg-white px-3 py-1.5 text-xs font-medium text-[#171614] transition-colors hover:bg-[#F3EFE8] dark:border-[#3A352E] dark:bg-[#25221D] dark:text-[#F4F1EB]"
