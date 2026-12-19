@@ -259,17 +259,17 @@ export default function StorefrontView({
         (p) =>
           p.name.toLowerCase().includes(q) ||
           (p.fabric && p.fabric.toLowerCase().includes(q)) ||
-          (p.occasion && p.occasion.toLowerCase().includes(q)) ||
-          p.categoryName.toLowerCase().includes(q),
+          (p.collectionName && p.collectionName.toLowerCase().includes(q)) ||
+          (p.categoryName && p.categoryName.toLowerCase().includes(q)),
       );
     }
     if (inStockOnly) {
       list = list.filter((p) => p.variants.some((v) => v.stockQty > 0));
     }
     if (sortBy === 'price-asc') {
-      list = [...list].sort((a, b) => Number(a.basePrice) - Number(b.basePrice));
+      list = [...list].sort((a, b) => Number(a.price) - Number(b.price));
     } else if (sortBy === 'price-desc') {
-      list = [...list].sort((a, b) => Number(b.basePrice) - Number(a.basePrice));
+      list = [...list].sort((a, b) => Number(b.price) - Number(a.price));
     } else if (sortBy === 'newest') {
       list = [...list].sort((a, b) => b.id - a.id);
     }
@@ -313,9 +313,10 @@ export default function StorefrontView({
       productId: activeProduct.id,
       productName: activeProduct.name,
       sku: selectedVariant.sku,
+      hsnCode: activeProduct.hsnCode || '6204',
       size: selectedVariant.size,
       color: selectedVariant.color,
-      unitPrice: Number(selectedVariant.priceOverride || activeProduct.basePrice),
+      unitPrice: Number(selectedVariant.priceOverride || activeProduct.price),
       taxRate: Number(activeProduct.taxRate || 5),
       quantity: 1,
       imageUrl: activeProduct.imageUrl,
@@ -784,7 +785,7 @@ export default function StorefrontView({
 
                     <div className="mt-4 flex items-center justify-between border-t border-[#B08D57]/15 pt-3">
                       <span className="tabular-nums text-base font-semibold">
-                        {formatINR(product.basePrice)}
+                        {formatINR(product.price)}
                       </span>
                       <div className="flex items-center gap-1.5">
                         {uniqueColors.slice(0, 4).map(([hex, name]) => (
@@ -966,7 +967,7 @@ export default function StorefrontView({
                   </p>
                   <h3 className="font-display mt-1 text-3xl font-medium">{activeProduct.name}</h3>
                   <p className="tabular-nums mt-2 text-2xl font-semibold">
-                    {formatINR(selectedVariant?.priceOverride || activeProduct.basePrice)}
+                    {formatINR(selectedVariant?.priceOverride || activeProduct.price)}
                   </p>
                   <p className="mt-3 text-sm leading-relaxed text-[#656058] dark:text-[#B5AEA2]">
                     {activeProduct.description}
@@ -1449,7 +1450,7 @@ export default function StorefrontView({
                 </p>
                 <p className="text-xs text-[#656058]">
                   Placed: {formatDate(trackResult.createdAt)} · Total:{' '}
-                  {formatINR(trackResult.totalAmount)}
+                  {formatINR(trackResult.grandTotal)}
                 </p>
               </div>
             )}
