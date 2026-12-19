@@ -191,20 +191,20 @@ export default function App() {
   return (
     <div className="min-h-screen bg-[#FAF8F4] text-[#171614] dark:bg-[#11100E] dark:text-[#F4F1EB]">
       {/* Strict 3-Zone Top Bar Contract */}
-      <header className="no-print sticky top-0 z-40 flex h-16 items-center justify-between gap-8 border-b border-[#E6E0D6] bg-[#FAF8F4]/95 px-6 backdrop-blur-sm dark:border-[#2C2924] dark:bg-[#11100E]/95">
-        {/* Zone 1: Single text element wordmark */}
+      <header className="no-print sticky top-0 z-40 flex h-20 items-center justify-between gap-8 border-b border-[#E8DCCB] bg-[#F7F2E9]/95 px-6 backdrop-blur-md dark:border-[#2C2924] dark:bg-[#11100E]/95 sm:px-10">
+        {/* Zone 1: Luxury Boutique Wordmark */}
         <button
           onClick={() => setView('store')}
-          className="font-display text-2xl font-semibold tracking-tight whitespace-nowrap shrink-0"
+          className="font-display text-3xl font-semibold tracking-[0.08em] text-[#302725] whitespace-nowrap shrink-0 dark:text-[#F7F2E9]"
         >
           {settings?.boutiqueName ?? 'Zari & Ivory'}
         </button>
 
-        {/* Zone 2: 4–5 single-line text nav links */}
-        <nav className="hidden items-center gap-6 text-xs font-medium text-[#5A554D] dark:text-[#C8C0B4] md:flex">
+        {/* Zone 2: Elevated Navigation Links */}
+        <nav className="hidden items-center gap-9 text-sm font-medium uppercase tracking-[0.16em] text-[#5A554D] dark:text-[#C8C0B4] md:flex">
           <button
             onClick={() => setView('store')}
-            className={`whitespace-nowrap shrink-0 transition-colors hover:text-[#171614] dark:hover:text-[#FAF8F4] ${view === 'store' ? 'text-[#171614] underline underline-offset-4 dark:text-[#FAF8F4]' : ''}`}
+            className={`whitespace-nowrap shrink-0 transition-colors hover:text-[#722F3F] dark:hover:text-[#FAF8F4] ${view === 'store' ? 'text-[#722F3F] underline decoration-2 underline-offset-8 dark:text-[#D9C5A0]' : ''}`}
           >
             Shop
           </button>
