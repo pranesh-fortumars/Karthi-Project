@@ -27,7 +27,7 @@ export default function CustomerPortal({
   onUserUpdated,
   onBackToShop,
 }: Props) {
-  const [tab, setTab] = useState<Tab>('orders');
+  const [tab, setTab] = useState<Tab>('profile');
   const [orders, setOrders] = useState<Order[]>([]);
   const [payments, setPayments] = useState<any[]>([]);
   const [returnsList, setReturnsList] = useState<ReturnRecord[]>([]);
@@ -150,15 +150,28 @@ export default function CustomerPortal({
   ];
 
   return (
-    <div className="mx-auto max-w-6xl px-6 py-10">
-      <div className="mb-8 flex flex-wrap items-end justify-between gap-4 border-b border-[#E6E0D6] pb-6 dark:border-[#2C2924]">
+    <div className="mx-auto max-w-7xl px-6 py-12 text-base">
+      <div className="mb-10 flex flex-wrap items-end justify-between gap-4 rounded-2xl border border-[#E8DCCB] bg-[#F7F2E9] p-6 dark:border-[#2C2924] dark:bg-[#191714]">
         <div>
-          <p className="text-xs text-[#656058]">Customer Portal · {user.email}</p>
-          <h1 className="mt-1 font-display text-4xl font-medium">Welcome, {user.fullName}</h1>
+          <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#B08D57]">
+            My Atelier Account
+          </p>
+          <h1 className="font-display mt-1 text-4xl font-medium text-[#302725] dark:text-[#F7F2E9]">
+            Welcome, {user.fullName}
+          </h1>
         </div>
-        <button onClick={onBackToShop} className="text-xs font-medium underline underline-offset-4">
-          Continue Shopping
-        </button>
+        <div className="flex items-center gap-3">
+          <span className="rounded-full bg-[#722F3F] px-4 py-1.5 text-xs font-semibold uppercase tracking-wider text-white">
+            {user.loyaltyPoints} Loyalty Points
+          </span>
+          <button
+            type="button"
+            onClick={onBackToShop}
+            className="rounded-full border border-[#302725] px-5 py-2 text-xs font-semibold uppercase tracking-wider text-[#302725] transition hover:bg-[#302725] hover:text-white dark:border-[#D9C5A0] dark:text-[#D9C5A0]"
+          >
+            Back to Boutique
+          </button>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 gap-8 md:grid-cols-4">
@@ -169,10 +182,10 @@ export default function CustomerPortal({
               <button
                 key={it.key}
                 onClick={() => setTab(it.key)}
-                className={`flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-xs font-medium transition-colors ${
+                className={`flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left text-sm font-medium transition-colors ${
                   tab === it.key
-                    ? 'bg-[#171614] text-[#FAF8F4] dark:bg-[#D9C5A0] dark:text-[#171614]'
-                    : 'text-[#656058] hover:bg-[#EDE8DE] dark:text-[#ADA599] dark:hover:bg-[#1E1B17]'
+                    ? 'bg-[#722F3F] text-white shadow-sm dark:bg-[#D9C5A0] dark:text-[#171614]'
+                    : 'text-[#5A554D] hover:bg-[#E8DCCB]/50 dark:text-[#ADA599] dark:hover:bg-[#1E1B17]'
                 }`}
               >
                 <Icon className="h-3.5 w-3.5" />

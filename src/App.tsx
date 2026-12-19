@@ -1,5 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
-import { onAuthStateChanged } from 'firebase/auth';
+import {
+  createUserWithEmailAndPassword,
+  onAuthStateChanged,
+  signInWithEmailAndPassword,
+  updateProfile,
+} from 'firebase/auth';
 import { LogOut, Moon, ShoppingBag, Sun, X } from 'lucide-react';
 import type {
   Branch,
@@ -42,6 +47,12 @@ export default function App() {
   const [user, setUser] = useState<UserProfile | null>(null);
   const [authReady, setAuthReady] = useState(false);
   const [signInOpen, setSignInOpen] = useState(false);
+  const [authMode, setAuthMode] = useState<'signin' | 'signup'>('signin');
+  const [authEmail, setAuthEmail] = useState('');
+  const [authPassword, setAuthPassword] = useState('');
+  const [authFullName, setAuthFullName] = useState('');
+  const [authPhone, setAuthPhone] = useState('');
+  const [authBusy, setAuthBusy] = useState(false);
   const [authError, setAuthError] = useState('');
 
   const [cart, setCart] = useState<CartItem[]>(() => {
@@ -336,24 +347,192 @@ export default function App() {
         />
       )}
 
-      {/* Sign In Modal */}
+      {/* Sign In / Sign Up Modal */}
       {signInOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-sm rounded-xl border border-[#E6E0D6] bg-white p-7 text-center shadow-2xl dark:border-[#2C2924] dark:bg-[#171512]">
-            <div className="flex justify-end">
-              <button onClick={() => setSignInOpen(false)}><X className="h-4 w-4 text-[#656058]" /></button>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-4 backdrop-blur-sm">
+          <div className="w-full max-w-md rounded-2xl border border-[#E8DCCB] bg-[#F7F2E9] p-7 shadow-2xl dark:border-[#2C2924] dark:bg-[#171512]">
+            <div className="flex items-center justify-between">
+              <div className="flex gap-4 border-b border-[#B08D57]/25 pb-2 text-xs font-semibold uppercase tracking-[0.18em]">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAuthMode('signin');
+                    setAuthError('');
+                  }}
+                  className={authMode === 'signin' ? 'text-[#722F3F] underline decoration-2 underline-offset-8 dark:text-[#D9C5A0]' : 'text-[#656058]'}
+                >
+                  Sign In
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAuthMode('signup');
+                    setAuthError('');
+                  }}
+                  className={authMode === 'signup' ? 'text-[#722F3F] underline decoration-2 underline-offset-8 dark:text-[#D9C5A0]' : 'text-[#656058]'}
+                >
+                  Create Account
+                </button>
+              </div>
+              <button type="button" onClick={() => setSignInOpen(false)}>
+                <X className="h-4 w-4 text-[#656058]" />
+              </button>
             </div>
-            <h3 className="font-display text-3xl font-medium">Sign in to {settings?.boutiqueName ?? 'Zari & Ivory'}</h3>
-            <p className="mt-2 text-xs leading-relaxed text-[#656058]">
-              Access your orders, downloadable GST invoices, wishlist, and loyalty rewards. Staff &amp; owners unlock POS billing and the Admin Dashboard automatically.
+
+            <h3 className="font-display mt-5 text-3xl font-medium text-[#302725] dark:text-[#F7F2E9]">
+              {authMode === 'signin' ? 'Welcome Back' : 'Join the Atelier'}
+            </h3>
+            <p className="mt-1 text-xs text-[#656058]">
+              {authMode === 'signin'
+                ? 'Sign in with your email & password or Google to access orders & GST invoices.'
+                : 'Complete your boutique profile to unlock loyalty rewards & express checkout.'}
             </p>
-            {authError && <p className="mt-3 text-xs text-[#A13E3F]">{authError}</p>}
+
+            <form
+              onSubmit={async (e) => {
+                e.preventDefault();
+                setAuthError('');
+                setAuthBusy(true);
+                try {
+                  if (authMode === 'signin') {
+                    await signInWithEmailAndPassword(auth, authEmail.trim(), authPassword);
+                    setSignInOpen(false);
+                  } else {
+                    const cred = await createUserWithEmailAndPassword(auth, authEmail.trim(), authPassword);
+                    if (authFullName.trim()) {
+                      await updateProfile(cred.user, { displayName: authFullName.trim() });
+                    }
+                    setSignInOpen(false);
+                  }
+                } catch (err: any) {
+                  const code = err?.code || '';
+                  if (authMode === 'signin' && (code === 'auth/user-not-found' || code === 'auth/invalid-credential')) {
+                    // Auto-navigate to Sign Up with pre-filled email & password
+                    setAuthMode('signup');
+                    setAuthError('No account found for this email. Complete your details below to sign up.');
+                  } else {
+                    setAuthError(err?.message || 'Authentication failed. Please check your details.');
+                  }
+                } finally {
+                  setAuthBusy(false);
+                }
+              }}
+              className="mt-5 space-y-3 text-sm"
+            >
+              {authMode === 'signup' && (
+                <>
+                  <input
+                    required
+                    value={authFullName}
+                    onChange={(e) => setAuthFullName(e.target.value)}
+                    placeholder="Full Name"
+                    className="w-full rounded-xl border border-[#B08D57]/35 bg-white/80 px-4 py-2.5 outline-none focus:border-[#722F3F] dark:bg-[#1E1B18]"
+                  />
+                  <input
+                    value={authPhone}
+                    onChange={(e) => setAuthPhone(e.target.value)}
+                    placeholder="Phone Number (Optional)"
+                    className="w-full rounded-xl border border-[#B08D57]/35 bg-white/80 px-4 py-2.5 outline-none focus:border-[#722F3F] dark:bg-[#1E1B18]"
+                  />
+                </>
+              )}
+              <input
+                type="email"
+                required
+                value={authEmail}
+                onChange={(e) => setAuthEmail(e.target.value)}
+                placeholder="Email Address"
+                className="w-full rounded-xl border border-[#B08D57]/35 bg-white/80 px-4 py-2.5 outline-none focus:border-[#722F3F] dark:bg-[#1E1B18]"
+              />
+              <input
+                type="password"
+                required
+                minLength={6}
+                value={authPassword}
+                onChange={(e) => setAuthPassword(e.target.value)}
+                placeholder="Password (min 6 characters)"
+                className="w-full rounded-xl border border-[#B08D57]/35 bg-white/80 px-4 py-2.5 outline-none focus:border-[#722F3F] dark:bg-[#1E1B18]"
+              />
+
+              {authError && <p className="text-xs text-[#722F3F] dark:text-[#D9C5A0]">{authError}</p>}
+
+              <button
+                type="submit"
+                disabled={authBusy}
+                className="w-full rounded-full bg-[#722F3F] py-3 text-xs font-semibold uppercase tracking-[0.18em] text-white transition hover:bg-[#5A2330] disabled:opacity-50"
+              >
+                {authBusy ? 'Please wait...' : authMode === 'signin' ? 'Sign In' : 'Create Account'}
+              </button>
+            </form>
+
+            <div className="my-4 flex items-center gap-3 text-[10px] uppercase tracking-widest text-[#656058]">
+              <div className="h-[1px] flex-1 bg-[#B08D57]/25" />
+              <span>or</span>
+              <div className="h-[1px] flex-1 bg-[#B08D57]/25" />
+            </div>
+
             <button
+              type="button"
               onClick={handleGoogleSignIn}
-              className="mt-6 w-full rounded-lg bg-[#171614] py-3 text-xs font-semibold tracking-wider text-[#FAF8F4] hover:bg-[#2E2B26] dark:bg-[#D9C5A0] dark:text-[#171614]"
+              className="w-full rounded-full border border-[#302725] py-2.5 text-xs font-semibold uppercase tracking-[0.16em] text-[#302725] transition hover:bg-[#302725] hover:text-white dark:border-[#D9C5A0] dark:text-[#D9C5A0]"
             >
               Continue with Google
             </button>
+
+            {/* Quick Demo Accounts (Admin & Customer) */}
+            <div className="mt-5 border-t border-[#B08D57]/20 pt-4">
+              <p className="mb-2.5 text-center text-[10px] font-semibold uppercase tracking-[0.2em] text-[#656058]">
+                Quick Demo Access
+              </p>
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setUser({
+                      id: 1,
+                      uid: 'demo-admin',
+                      email: 'admin@zariandivory.in',
+                      fullName: 'Karthi (Atelier Admin)',
+                      phone: '+91 80 4123 8900',
+                      role: 'SUPER_ADMIN',
+                      branchId: 1,
+                      loyaltyPoints: 0,
+                      birthday: null,
+                      anniversary: null,
+                      isActive: true,
+                    });
+                    setSignInOpen(false);
+                    setView('admin');
+                  }}
+                  className="rounded-xl border border-[#722F3F]/30 bg-[#722F3F]/10 px-3 py-2 text-[11px] font-semibold text-[#722F3F] transition hover:bg-[#722F3F] hover:text-white dark:text-[#D9C5A0]"
+                >
+                  Admin &amp; POS
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setUser({
+                      id: 2,
+                      uid: 'demo-customer',
+                      email: 'ananya@zariandivory.in',
+                      fullName: 'Ananya Rao',
+                      phone: '+91 98765 43210',
+                      role: 'CUSTOMER',
+                      branchId: null,
+                      loyaltyPoints: 1250,
+                      birthday: '1995-08-14',
+                      anniversary: null,
+                      isActive: true,
+                    });
+                    setSignInOpen(false);
+                    setView('account');
+                  }}
+                  className="rounded-xl border border-[#B08D57]/40 bg-[#B08D57]/10 px-3 py-2 text-[11px] font-semibold text-[#302725] transition hover:bg-[#B08D57] hover:text-white dark:text-[#F7F2E9]"
+                >
+                  Customer Portal
+                </button>
+              </div>
+            </div>
           </div>
         </div>
       )}
