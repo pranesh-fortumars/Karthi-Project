@@ -1206,7 +1206,14 @@ export default function StorefrontView({
         </div>
 
         <div className="animate-marquee gap-6 px-4">
-          {[...MODEL_SECTIONS, ...MODEL_SECTIONS].map((m, idx) => (
+          {[
+            { key: 'future-saree', match: ['saree'], title: 'Liquid-Gold Banarasi Twirl', image: '/src/assets/images/model_future_saree.jpg', tag: 'Futuristic Edit' },
+            { key: 'future-couture', match: ['lehenga'], title: 'Avant-Garde Couture Stride', image: '/src/assets/images/model_future_couture.jpg', tag: 'Runway 2027' },
+            ...MODEL_SECTIONS,
+            { key: 'future-saree-2', match: ['saree'], title: 'Liquid-Gold Banarasi Twirl', image: '/src/assets/images/model_future_saree.jpg', tag: 'Futuristic Edit' },
+            { key: 'future-couture-2', match: ['lehenga'], title: 'Avant-Garde Couture Stride', image: '/src/assets/images/model_future_couture.jpg', tag: 'Runway 2027' },
+            ...MODEL_SECTIONS,
+          ].map((m, idx) => (
             <button
               key={`reel-${m.key}-${idx}`}
               type="button"
