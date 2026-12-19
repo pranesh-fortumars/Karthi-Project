@@ -190,18 +190,15 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-[#FAF8F4] text-[#171614] dark:bg-[#11100E] dark:text-[#F4F1EB]">
-      {/* Strict 3-Zone Top Bar Contract */}
-      <header className="no-print sticky top-0 z-40 flex h-20 items-center justify-between gap-8 border-b border-[#E8DCCB] bg-[#F7F2E9]/95 px-6 backdrop-blur-md dark:border-[#2C2924] dark:bg-[#11100E]/95 sm:px-10">
-        {/* Zone 1: Luxury Boutique Wordmark */}
-        <button
-          onClick={() => setView('store')}
-          className="font-display text-3xl font-semibold tracking-[0.08em] text-[#302725] whitespace-nowrap shrink-0 dark:text-[#F7F2E9]"
-        >
-          {settings?.boutiqueName ?? 'Zari & Ivory'}
-        </button>
+      {/* Promotional Announcement Strip */}
+      <div className="no-print bg-[#722F3F] px-4 py-1.5 text-center text-[10px] font-medium uppercase tracking-[0.24em] text-[#F7F2E9]">
+        Complimentary Insured Shipping Above ₹5,000 &nbsp;•&nbsp; Handwoven in Varanasi &amp; Chanderi
+      </div>
 
-        {/* Zone 2: Elevated Navigation Links */}
-        <nav className="hidden items-center gap-9 text-sm font-medium uppercase tracking-[0.16em] text-[#5A554D] dark:text-[#C8C0B4] md:flex">
+      {/* Luxury 3-Column Boutique Header */}
+      <header className="no-print sticky top-0 z-40 grid h-20 grid-cols-3 items-center border-b border-[#E8DCCB] bg-[#F7F2E9]/95 px-6 backdrop-blur-md dark:border-[#2C2924] dark:bg-[#11100E]/95 sm:px-10">
+        {/* Left Navigation */}
+        <nav className="hidden items-center gap-7 text-xs font-semibold uppercase tracking-[0.18em] text-[#5A554D] dark:text-[#C8C0B4] md:flex">
           <button
             onClick={() => setView('store')}
             className={`whitespace-nowrap shrink-0 transition-colors hover:text-[#722F3F] dark:hover:text-[#FAF8F4] ${view === 'store' ? 'text-[#722F3F] underline decoration-2 underline-offset-8 dark:text-[#D9C5A0]' : ''}`}
@@ -213,55 +210,70 @@ export default function App() {
               if (!user) setSignInOpen(true);
               else setView('account');
             }}
-            className={`whitespace-nowrap shrink-0 transition-colors hover:text-[#171614] dark:hover:text-[#FAF8F4] ${view === 'account' ? 'text-[#171614] underline underline-offset-4 dark:text-[#FAF8F4]' : ''}`}
+            className={`whitespace-nowrap shrink-0 transition-colors hover:text-[#722F3F] dark:hover:text-[#FAF8F4] ${view === 'account' ? 'text-[#722F3F] underline decoration-2 underline-offset-8 dark:text-[#D9C5A0]' : ''}`}
           >
             Account
           </button>
           {isStaff && (
             <button
               onClick={() => setView('admin')}
-              className={`whitespace-nowrap shrink-0 transition-colors hover:text-[#171614] dark:hover:text-[#FAF8F4] ${view === 'admin' ? 'text-[#171614] underline underline-offset-4 dark:text-[#FAF8F4]' : ''}`}
+              className={`whitespace-nowrap shrink-0 transition-colors hover:text-[#722F3F] dark:hover:text-[#FAF8F4] ${view === 'admin' ? 'text-[#722F3F] underline decoration-2 underline-offset-8 dark:text-[#D9C5A0]' : ''}`}
             >
               Admin &amp; POS
             </button>
           )}
+        </nav>
+
+        {/* Center Luxury Wordmark */}
+        <button
+          onClick={() => setView('store')}
+          className="col-span-2 flex flex-col items-start md:col-span-1 md:items-center"
+        >
+          <span className="font-display text-2xl font-semibold tracking-[0.14em] text-[#302725] whitespace-nowrap dark:text-[#F7F2E9] sm:text-3xl">
+            {settings?.boutiqueName ?? 'Zari & Ivory'}
+          </span>
+          <span className="text-[9px] font-medium uppercase tracking-[0.32em] text-[#B08D57]">
+            Atelier • Bengaluru
+          </span>
+        </button>
+
+        {/* Right Actions */}
+        <div className="flex items-center justify-end gap-5 text-xs font-semibold uppercase tracking-[0.14em] text-[#5A554D] dark:text-[#C8C0B4]">
           <button
             onClick={() => setDark((d) => !d)}
             aria-label="Toggle theme"
-            className="flex items-center gap-1 whitespace-nowrap shrink-0 transition-colors hover:text-[#171614] dark:hover:text-[#FAF8F4]"
+            className="hidden items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors hover:text-[#722F3F] dark:hover:text-[#FAF8F4] sm:flex"
           >
-            {dark ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
-            {dark ? 'Light' : 'Dark'}
+            {dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+            <span>{dark ? 'Light' : 'Dark'}</span>
           </button>
           {authReady && user ? (
             <button
               onClick={handleSignOut}
-              className="flex items-center gap-1 whitespace-nowrap shrink-0 text-[#656058] hover:text-[#171614] dark:text-[#ADA599]"
+              className="hidden items-center gap-1 whitespace-nowrap shrink-0 hover:text-[#722F3F] sm:flex"
             >
-              <LogOut className="h-3.5 w-3.5" />
-              Sign Out
+              <LogOut className="h-4 w-4" />
+              <span>Sign Out</span>
             </button>
           ) : (
             <button
               onClick={() => setSignInOpen(true)}
-              className="whitespace-nowrap shrink-0 hover:text-[#171614] dark:hover:text-[#FAF8F4]"
+              className="hidden whitespace-nowrap shrink-0 hover:text-[#722F3F] sm:inline"
             >
               Sign In
             </button>
           )}
-        </nav>
-
-        {/* Zone 3: 1 primary action */}
-        <button
-          onClick={() => {
-            setView('store');
-            setOpenCartSignal((s) => s + 1);
-          }}
-          className="flex items-center gap-2 rounded-full bg-[#722F3F] px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.16em] text-[#FAF8F4] whitespace-nowrap shrink-0 shadow-sm transition-all hover:bg-[#5A2330] dark:bg-[#D9C5A0] dark:text-[#171614]"
-        >
-          <ShoppingBag className="h-3.5 w-3.5" />
-          Bag ({cartCount})
-        </button>
+          <button
+            onClick={() => {
+              setView('store');
+              setOpenCartSignal((s) => s + 1);
+            }}
+            className="flex items-center gap-2 rounded-full bg-[#722F3F] px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.16em] text-[#FAF8F4] whitespace-nowrap shrink-0 shadow-sm transition-all hover:bg-[#5A2330] dark:bg-[#D9C5A0] dark:text-[#171614]"
+          >
+            <ShoppingBag className="h-3.5 w-3.5" />
+            Bag ({cartCount})
+          </button>
+        </div>
       </header>
 
       {/* Error State */}
