@@ -1,11 +1,9 @@
 {
-  "projectId": "sms-lottery-application",
-  "appId": "1:46880082721:web:d45df2c3f0d4aae3d0cc60",
-  "apiKey": "AIzaSyBfG7mOG_5UxGsfshhIQhhuRUEQJNw3_0E",
-  "authDomain": "sms-lottery-application.firebaseapp.com",
-  "storageBucket": "sms-lottery-application.firebasestorage.app",
-  "messagingSenderId": "46880082721",
-  "measurementId": "",
-  "oAuthClientId": "46880082721-9nsa6q841rcj2uvhrkv89qfoqm80vl0b.apps.googleusercontent.com",
-  "recaptchaSiteKey": ""
+  "apiKey": "AIzaSyAiSz2QNeobq-wAz8t6DwQKM1dKb042z0I",
+  "authDomain": "karthi-client.firebaseapp.com",
+  "projectId": "karthi-client",
+  "storageBucket": "karthi-client.firebasestorage.app",
+  "messagingSenderId": "922842625186",
+  "appId": "1:922842625186:web:d6c1e6a25bc0abe106d3fb",
+  "measurementId": "G-XJ36KMKWFQ"
 }
