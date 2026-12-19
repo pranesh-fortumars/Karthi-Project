@@ -1187,6 +1187,71 @@ export default function StorefrontView({
         </div>
       </section>
 
+      {/* 4B2. FUTURISTIC COUTURE IN MOTION SPOTLIGHT */}
+      <section className="mx-auto max-w-7xl px-4 pb-16 sm:px-6 lg:px-8">
+        <div className="mb-8 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-[0.26em] text-[#B08D57]">
+              Runway 2027 · Avant-Garde
+            </p>
+            <h2 className="font-display mt-1 text-3xl font-medium sm:text-4xl">
+              Futuristic Couture in Motion
+            </h2>
+          </div>
+          <p className="max-w-md text-sm text-[#656058] dark:text-[#B5AEA2]">
+            Sculptural metallic zari and fluid organza silhouettes captured mid-movement.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
+          <Tilt3DCard>
+            <div
+              onClick={() => selectModelCategory(['saree'])}
+              className="group relative cursor-pointer overflow-hidden rounded-3xl border border-[#B08D57]/25 bg-[#171614] shadow-xl"
+            >
+              <img
+                src="/src/assets/images/model_future_saree.jpg"
+                alt="Liquid-Gold Banarasi Twirl"
+                className="aspect-[3/4] w-full object-cover object-top transition duration-700 group-hover:scale-105"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent" />
+              <div className="absolute inset-x-0 bottom-0 p-6 text-white">
+                <span className="inline-block rounded-full bg-[#722F3F] px-3 py-1 text-[10px] font-semibold uppercase tracking-widest">
+                  Futuristic Edit
+                </span>
+                <h3 className="font-display mt-2 text-2xl font-medium">Liquid-Gold Banarasi Twirl</h3>
+                <p className="mt-1 text-xs text-white/80">
+                  Crimson Katan silk with sculptural metallic gold blouse
+                </p>
+              </div>
+            </div>
+          </Tilt3DCard>
+
+          <Tilt3DCard>
+            <div
+              onClick={() => selectModelCategory(['lehenga'])}
+              className="group relative cursor-pointer overflow-hidden rounded-3xl border border-[#B08D57]/25 bg-[#171614] shadow-xl"
+            >
+              <img
+                src="/src/assets/images/model_future_couture.jpg"
+                alt="Avant-Garde Couture Stride"
+                className="aspect-[3/4] w-full object-cover object-top transition duration-700 group-hover:scale-105"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent" />
+              <div className="absolute inset-x-0 bottom-0 p-6 text-white">
+                <span className="inline-block rounded-full bg-[#B08D57] px-3 py-1 text-[10px] font-semibold uppercase tracking-widest text-[#171614]">
+                  Runway 2027
+                </span>
+                <h3 className="font-display mt-2 text-2xl font-medium">Avant-Garde Couture Stride</h3>
+                <p className="mt-1 text-xs text-white/80">
+                  Rose-gold sculpted bodice &amp; billowing sheer organza cape
+                </p>
+              </div>
+            </div>
+          </Tilt3DCard>
+        </div>
+      </section>
+
       {/* 4C. CINEMATIC RUNWAY & MODEL MOTION REEL */}
       <section className="overflow-hidden bg-[#302725] py-16 text-[#F7F2E9]">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
