@@ -299,28 +299,75 @@ export default function CustomerPortal({
           )}
 
           {tab === 'profile' && (
-            <form onSubmit={handleSaveProfile} className="max-w-lg space-y-4 rounded-xl border border-[#E6E0D6] bg-white p-6 dark:border-[#2C2924] dark:bg-[#171512]">
-              <div>
-                <label className="text-xs text-[#656058]">Full Name</label>
-                <input required value={fullName} onChange={(e) => setFullName(e.target.value)} className="mt-1 w-full rounded border border-[#D7CFC1] px-3 py-2 text-xs dark:border-[#34302A] dark:bg-[#1F1C18]" />
-              </div>
-              <div>
-                <label className="text-xs text-[#656058]">Mobile Number</label>
-                <input value={phone} onChange={(e) => setPhone(e.target.value)} className="mt-1 w-full rounded border border-[#D7CFC1] px-3 py-2 text-xs dark:border-[#34302A] dark:bg-[#1F1C18]" />
-              </div>
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="text-xs text-[#656058]">Birthday</label>
-                  <input type="date" value={birthday} onChange={(e) => setBirthday(e.target.value)} className="mt-1 w-full rounded border border-[#D7CFC1] px-3 py-2 text-xs dark:border-[#34302A] dark:bg-[#1F1C18]" />
+            <div className="space-y-6">
+              {/* 3 KPI Summary Cards */}
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                <div className="rounded-2xl border border-[#E8DCCB] bg-white p-5 dark:border-[#2C2924] dark:bg-[#171512]">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#B08D57]">Atelier Tier</p>
+                  <p className="font-display mt-1 text-2xl font-medium text-[#722F3F] dark:text-[#D9C5A0]">Gold Patron</p>
+                  <p className="mt-1 text-xs text-[#656058]">Complimentary express tailoring</p>
                 </div>
-                <div>
-                  <label className="text-xs text-[#656058]">Anniversary</label>
-                  <input type="date" value={anniversary} onChange={(e) => setAnniversary(e.target.value)} className="mt-1 w-full rounded border border-[#D7CFC1] px-3 py-2 text-xs dark:border-[#34302A] dark:bg-[#1F1C18]" />
+                <div className="rounded-2xl border border-[#E8DCCB] bg-white p-5 dark:border-[#2C2924] dark:bg-[#171512]">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#B08D57]">Loyalty Balance</p>
+                  <p className="font-display mt-1 text-2xl font-medium">{user.loyaltyPoints} pts</p>
+                  <p className="mt-1 text-xs text-[#656058]">Redeemable at checkout</p>
+                </div>
+                <div className="rounded-2xl border border-[#E8DCCB] bg-white p-5 dark:border-[#2C2924] dark:bg-[#171512]">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#B08D57]">Saved Wishlist</p>
+                  <p className="font-display mt-1 text-2xl font-medium">{wishProducts.length} Pieces</p>
+                  <button type="button" onClick={() => setTab('wishlist')} className="mt-1 text-xs font-semibold text-[#722F3F] hover:underline dark:text-[#D9C5A0]">
+                    View Wishlist →
+                  </button>
                 </div>
               </div>
-              <button type="submit" className="rounded bg-[#171614] px-5 py-2.5 text-xs font-medium text-[#FAF8F4] dark:bg-[#D9C5A0] dark:text-[#171614]">Save Profile</button>
-              {msg && <p className="text-xs text-[#2F6F4E]">{msg}</p>}
-            </form>
+
+              {/* Full-Width 2-Column Profile & Concierge */}
+              <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+                <form onSubmit={handleSaveProfile} className="lg:col-span-7 space-y-4 rounded-2xl border border-[#E8DCCB] bg-white p-6 dark:border-[#2C2924] dark:bg-[#171512]">
+                  <h3 className="font-display text-xl font-medium">Personal Details</h3>
+                  <div>
+                    <label className="text-xs font-medium text-[#656058]">Full Name</label>
+                    <input required value={fullName} onChange={(e) => setFullName(e.target.value)} className="mt-1 w-full rounded-xl border border-[#D7CFC1] px-4 py-2.5 text-sm dark:border-[#34302A] dark:bg-[#1F1C18]" />
+                  </div>
+                  <div>
+                    <label className="text-xs font-medium text-[#656058]">Mobile Number</label>
+                    <input value={phone} onChange={(e) => setPhone(e.target.value)} className="mt-1 w-full rounded-xl border border-[#D7CFC1] px-4 py-2.5 text-sm dark:border-[#34302A] dark:bg-[#1F1C18]" />
+                  </div>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <label className="text-xs font-medium text-[#656058]">Birthday</label>
+                      <input type="date" value={birthday} onChange={(e) => setBirthday(e.target.value)} className="mt-1 w-full rounded-xl border border-[#D7CFC1] px-4 py-2.5 text-sm dark:border-[#34302A] dark:bg-[#1F1C18]" />
+                    </div>
+                    <div>
+                      <label className="text-xs font-medium text-[#656058]">Anniversary</label>
+                      <input type="date" value={anniversary} onChange={(e) => setAnniversary(e.target.value)} className="mt-1 w-full rounded-xl border border-[#D7CFC1] px-4 py-2.5 text-sm dark:border-[#34302A] dark:bg-[#1F1C18]" />
+                    </div>
+                  </div>
+                  <button type="submit" className="rounded-full bg-[#722F3F] px-6 py-2.5 text-xs font-semibold uppercase tracking-[0.16em] text-white transition hover:bg-[#5A2330]">
+                    Save Profile
+                  </button>
+                  {msg && <p className="text-xs text-[#2F6F4E]">{msg}</p>}
+                </form>
+
+                <div className="lg:col-span-5 flex flex-col justify-between rounded-2xl border border-[#E8DCCB] bg-[#F7F2E9] p-6 dark:border-[#2C2924] dark:bg-[#1B1916]">
+                  <div className="space-y-3">
+                    <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#B08D57]">Atelier Concierge</p>
+                    <h3 className="font-display text-2xl font-medium">Private Styling &amp; Care</h3>
+                    <p className="text-sm leading-relaxed text-[#656058] dark:text-[#B5AEA2]">
+                      Your dedicated stylist at our Indiranagar Flagship is available for bespoke blouse tailoring, bridal trousseau curation, and order assistance.
+                    </p>
+                  </div>
+                  <div className="mt-6 space-y-2.5">
+                    <button type="button" onClick={() => setTab('orders')} className="w-full rounded-full border border-[#302725] py-2.5 text-xs font-semibold uppercase tracking-wider text-[#302725] transition hover:bg-[#302725] hover:text-white dark:border-[#D9C5A0] dark:text-[#D9C5A0]">
+                      View My Orders &amp; Invoices
+                    </button>
+                    <button type="button" onClick={() => setTab('support')} className="w-full rounded-full bg-[#302725] py-2.5 text-xs font-semibold uppercase tracking-wider text-white transition hover:bg-[#722F3F] dark:bg-[#D9C5A0] dark:text-[#171614]">
+                      Contact Stylist Support
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
           )}
 
           {tab === 'addresses' && (
