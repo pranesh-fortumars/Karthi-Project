@@ -1187,6 +1187,49 @@ export default function StorefrontView({
         </div>
       </section>
 
+      {/* 4C. CINEMATIC RUNWAY & MODEL MOTION REEL */}
+      <section className="overflow-hidden bg-[#302725] py-16 text-[#F7F2E9]">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-[0.26em] text-[#D9C5A0]">
+                The Couture Runway
+              </p>
+              <h2 className="font-display mt-1 text-4xl font-medium sm:text-5xl">
+                Draped in Motion
+              </h2>
+            </div>
+            <p className="max-w-md text-xs uppercase tracking-[0.18em] text-[#E8DCCB]/75">
+              Hover any silhouette to pause &amp; explore the weave
+            </p>
+          </div>
+        </div>
+
+        <div className="animate-marquee gap-6 px-4">
+          {[...MODEL_SECTIONS, ...MODEL_SECTIONS].map((m, idx) => (
+            <button
+              key={`reel-${m.key}-${idx}`}
+              type="button"
+              onClick={() => selectModelCategory(m.match)}
+              className="group relative w-64 shrink-0 overflow-hidden rounded-2xl border border-[#B08D57]/30 bg-[#1F1A18] text-left shadow-xl sm:w-72"
+            >
+              <div className="aspect-[3/4] overflow-hidden">
+                <img
+                  src={m.image}
+                  alt={m.title}
+                  className="h-full w-full object-cover object-top transition duration-1000 ease-out group-hover:scale-110"
+                />
+              </div>
+              <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-transparent to-transparent" />
+              <div className="absolute inset-x-0 bottom-0 p-4">
+                <p className="text-[10px] uppercase tracking-[0.22em] text-[#D9C5A0]">{m.tag}</p>
+                <p className="font-display mt-0.5 text-xl text-white">{m.title}</p>
+              </div>
+            </button>
+          ))}
+        </div>
+      </section>
+
       {/* 5. REAL-LIFE BOUTIQUE SERVICES & ORDER TRACKER */}
       <section className="border-y border-[#B08D57]/20 bg-[#E8DCCB]/45 py-16 dark:bg-[#161412]">
         <div className="mx-auto grid max-w-7xl grid-cols-1 gap-8 px-4 sm:px-6 lg:grid-cols-3 lg:px-8">
