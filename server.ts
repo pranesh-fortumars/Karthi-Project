@@ -4,7 +4,11 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { createServer as createViteServer } from 'vite';
-import { ensureSeeded } from './src/db/seed.ts';
+import {
+  getFirestoreBanners,
+  getFirestoreProducts,
+  getFirestoreStorefrontMeta,
+} from './src/server/firestore-store.ts';
 import { commerceRouter } from './src/server/routes-commerce.ts';
 import { adminRouter } from './src/server/routes-admin.ts';
 import { extrasRouter } from './src/server/routes-extras.ts';
@@ -52,17 +56,30 @@ async function startServer() {
     res.json({ ok: true, service: 'zari-and-ivory' });
   });
 
-  // Lazy DB seed middleware on first /api call (no startup probe)
-  app.use('/api', async (_req, _res, next) => {
-    try {
-      await ensureSeeded();
-    } catch (err) {
-      console.error('Lazy seed warning:', err);
-    }
-    next();
+  // Firestore-backed storefront routes (replaces PostgreSQL dependency for storefront)
+  app.get('/api/storefront/meta', async (_req, res) => {
+    res.json(await getFirestoreStorefrontMeta());
   });
 
-  // Mount API routes
+  app.get('/api/products', async (_req, res) => {
+    res.json(await getFirestoreProducts());
+  });
+
+  app.get('/api/products/:slug', async (req, res) => {
+    const products = await getFirestoreProducts();
+    const found = products.find((p: any) => p.slug === req.params.slug);
+    if (!found) {
+      res.status(404).json({ error: 'Product not found.' });
+      return;
+    }
+    res.json(found);
+  });
+
+  app.get('/api/banners', async (_req, res) => {
+    res.json(await getFirestoreBanners());
+  });
+
+  // Mount remaining API routes
   app.use('/api', extrasRouter);
   app.use('/api', commerceRouter);
   app.use('/api/admin', adminRouter);
