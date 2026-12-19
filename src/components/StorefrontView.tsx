@@ -221,6 +221,7 @@ export default function StorefrontView({
   const [activeProduct, setActiveProduct] = useState<Product | null>(null);
   const [selectedVariant, setSelectedVariant] = useState<ProductVariant | null>(null);
   const [sizeGuideOpen, setSizeGuideOpen] = useState(false);
+  const [openAccordion, setOpenAccordion] = useState<string | null>('details');
 
   const [cartOpen, setCartOpen] = useState(false);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
@@ -1132,12 +1133,69 @@ export default function StorefrontView({
         )}
       </section>
 
+      {/* 4B. ABOUT OUR ATELIER (EDITORIAL STORY WITH IMAGES) */}
+      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
+          <div className="lg:col-span-6 grid grid-cols-2 gap-4">
+            <img
+              src="/src/assets/images/hero_boutique_banner_1797614398831.jpg"
+              alt="Zari & Ivory Indiranagar Salon"
+              className="aspect-[3/4] w-full rounded-2xl object-cover shadow-md"
+            />
+            <img
+              src="/src/assets/images/prod_blouse_accessories_1797614400936.jpg"
+              alt="Handcrafted Zari & Heritage Detailing"
+              className="mt-8 aspect-[3/4] w-full rounded-2xl object-cover shadow-md"
+            />
+          </div>
+          <div className="lg:col-span-6 space-y-5 lg:pl-6">
+            <p className="text-xs font-semibold uppercase tracking-[0.26em] text-[#B08D57]">
+              Our Heritage &amp; Craft
+            </p>
+            <h2 className="font-display text-4xl font-medium leading-tight sm:text-5xl">
+              More Than Just <br />
+              <span className="italic text-[#722F3F] dark:text-[#D9C5A0]">a Garment</span>
+            </h2>
+            <p className="text-sm leading-relaxed text-[#656058] dark:text-[#B5AEA2] sm:text-base">
+              Founded in Bengaluru, Zari &amp; Ivory partners directly with master weaver clusters in
+              Varanasi, Chanderi, and Kanchipuram. Every silhouette is cut in small batches using
+              pure mulberry silk, heirloom zari, and unbleached muslin packaging.
+            </p>
+            <div className="grid grid-cols-3 gap-4 border-y border-[#B08D57]/20 py-4 text-center">
+              <div>
+                <p className="font-display text-2xl text-[#722F3F] dark:text-[#D9C5A0]">12+</p>
+                <p className="text-[10px] uppercase tracking-widest text-[#656058]">Weaver Clusters</p>
+              </div>
+              <div>
+                <p className="font-display text-2xl text-[#722F3F] dark:text-[#D9C5A0]">100%</p>
+                <p className="text-[10px] uppercase tracking-widest text-[#656058]">Pure Silk Mark</p>
+              </div>
+              <div>
+                <p className="font-display text-2xl text-[#722F3F] dark:text-[#D9C5A0]">2 Salons</p>
+                <p className="text-[10px] uppercase tracking-widest text-[#656058]">BLR &amp; HYD</p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setPolicyKey('about')}
+              className="inline-flex items-center gap-2 rounded-full border border-[#722F3F] px-6 py-2.5 text-xs font-semibold uppercase tracking-[0.18em] text-[#722F3F] transition hover:bg-[#722F3F] hover:text-white dark:border-[#D9C5A0] dark:text-[#D9C5A0]"
+            >
+              <span>Discover Our Atelier</span>
+              <ArrowRight className="h-3.5 w-3.5" />
+            </button>
+          </div>
+        </div>
+      </section>
+
       {/* 5. REAL-LIFE BOUTIQUE SERVICES & ORDER TRACKER */}
-      <section className="border-y border-[#B08D57]/20 bg-[#F3EFE8] py-16 dark:bg-[#161412]">
+      <section className="border-y border-[#B08D57]/20 bg-[#E8DCCB]/45 py-16 dark:bg-[#161412]">
         <div className="mx-auto grid max-w-7xl grid-cols-1 gap-8 px-4 sm:px-6 lg:grid-cols-3 lg:px-8">
-          <div className="rounded-2xl border border-[#B08D57]/20 bg-white p-6 dark:bg-[#1C1A17]">
-            <Calendar className="h-6 w-6 text-[#B08D57]" />
-            <h3 className="font-display mt-3 text-2xl font-medium">Private Bridal Styling</h3>
+          <div className="rounded-2xl border border-[#B08D57]/25 bg-white p-7 shadow-sm transition hover:-translate-y-1 hover:shadow-md dark:bg-[#1C1A17]">
+            <div className="flex items-center justify-between">
+              <Calendar className="h-6 w-6 text-[#722F3F] dark:text-[#B08D57]" />
+              <span className="font-display text-sm text-[#B08D57]">01</span>
+            </div>
+            <h3 className="font-display mt-4 text-2xl font-medium">Private Bridal Styling</h3>
             <p className="mt-2 text-sm text-[#656058] dark:text-[#B5AEA2]">
               Reserve a 1-on-1 session at our Indiranagar or Jubilee Hills salons, or book a live
               video consultation.
@@ -1145,16 +1203,19 @@ export default function StorefrontView({
             <button
               type="button"
               onClick={() => setAppointmentOpen(true)}
-              className="mt-4 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-[#B08D57] hover:underline"
+              className="mt-5 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-[#722F3F] hover:underline dark:text-[#B08D57]"
             >
               <span>Book Appointment</span>
               <ArrowRight className="h-3.5 w-3.5" />
             </button>
           </div>
 
-          <div className="rounded-2xl border border-[#B08D57]/20 bg-white p-6 dark:bg-[#1C1A17]">
-            <PackageCheck className="h-6 w-6 text-[#B08D57]" />
-            <h3 className="font-display mt-3 text-2xl font-medium">Track Your Order</h3>
+          <div className="rounded-2xl border border-[#B08D57]/25 bg-white p-7 shadow-sm transition hover:-translate-y-1 hover:shadow-md dark:bg-[#1C1A17]">
+            <div className="flex items-center justify-between">
+              <PackageCheck className="h-6 w-6 text-[#722F3F] dark:text-[#B08D57]" />
+              <span className="font-display text-sm text-[#B08D57]">02</span>
+            </div>
+            <h3 className="font-display mt-4 text-2xl font-medium">Track Your Order</h3>
             <p className="mt-2 text-sm text-[#656058] dark:text-[#B5AEA2]">
               Enter your order number (e.g., ZI-1001) to view live dispatch, tailoring, and
               delivery status.
@@ -1162,16 +1223,19 @@ export default function StorefrontView({
             <button
               type="button"
               onClick={() => setTrackModalOpen(true)}
-              className="mt-4 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-[#B08D57] hover:underline"
+              className="mt-5 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-[#722F3F] hover:underline dark:text-[#B08D57]"
             >
               <span>Track Order</span>
               <ArrowRight className="h-3.5 w-3.5" />
             </button>
           </div>
 
-          <div className="rounded-2xl border border-[#B08D57]/20 bg-white p-6 dark:bg-[#1C1A17]">
-            <ShieldCheck className="h-6 w-6 text-[#B08D57]" />
-            <h3 className="font-display mt-3 text-2xl font-medium">Silk Mark &amp; Provenance</h3>
+          <div className="rounded-2xl border border-[#B08D57]/25 bg-white p-7 shadow-sm transition hover:-translate-y-1 hover:shadow-md dark:bg-[#1C1A17]">
+            <div className="flex items-center justify-between">
+              <ShieldCheck className="h-6 w-6 text-[#722F3F] dark:text-[#B08D57]" />
+              <span className="font-display text-sm text-[#B08D57]">03</span>
+            </div>
+            <h3 className="font-display mt-4 text-2xl font-medium">Silk Mark &amp; Provenance</h3>
             <p className="mt-2 text-sm text-[#656058] dark:text-[#B5AEA2]">
               Every handwoven saree and couture lehenga ships with an authenticity certificate and
               GST tax invoice.
@@ -1179,7 +1243,7 @@ export default function StorefrontView({
             <button
               type="button"
               onClick={() => setPolicyKey('about')}
-              className="mt-4 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-[#B08D57] hover:underline"
+              className="mt-5 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-[#722F3F] hover:underline dark:text-[#B08D57]"
             >
               <span>Read Our Story</span>
               <ArrowRight className="h-3.5 w-3.5" />
@@ -1265,53 +1329,59 @@ export default function StorefrontView({
         </div>
       </footer>
 
-      {/* QUICK VIEW MODAL */}
+      {/* PRODUCT EXPLANATION / QUICK VIEW MODAL (Samoh-style) */}
       {activeProduct && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
-          <div className="relative max-h-[92vh] w-full max-w-4xl overflow-y-auto rounded-3xl bg-[#FAF8F4] p-6 shadow-2xl dark:bg-[#191714] sm:p-8">
+          <div className="relative max-h-[94vh] w-full max-w-5xl overflow-y-auto rounded-2xl bg-[#FAF8F4] p-6 shadow-2xl dark:bg-[#191714] sm:p-8">
             <button
               type="button"
               onClick={() => setActiveProduct(null)}
-              className="absolute right-5 top-5 rounded-full border border-[#B08D57]/30 p-2 hover:bg-[#B08D57]/10"
+              className="absolute right-5 top-5 z-10 rounded-full border border-[#B08D57]/30 bg-white/80 p-2 text-[#171614] hover:bg-[#B08D57]/15 dark:bg-[#191714] dark:text-white"
             >
               <X className="h-4 w-4" />
             </button>
 
-            <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
-              <Tilt3DCard>
+            <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+              {/* Left: Editorial Multi-Image Gallery */}
+              <div className="lg:col-span-7 grid grid-cols-2 gap-3">
                 <img
                   src={activeProduct.imageUrl || '/src/assets/images/model_saree.jpg'}
                   alt={activeProduct.name}
-                  className="aspect-[3/4] w-full rounded-2xl object-cover shadow-lg"
+                  className="aspect-[3/4] w-full rounded-xl object-cover object-top"
                 />
-              </Tilt3DCard>
+                <img
+                  src={activeProduct.galleryUrls?.[1] || activeProduct.imageUrl || '/src/assets/images/model_saree.jpg'}
+                  alt={`${activeProduct.name} detail`}
+                  className="aspect-[3/4] w-full rounded-xl object-cover object-center"
+                />
+              </div>
 
-              <div className="flex flex-col justify-between space-y-5">
+              {/* Right: Clean Luxury Product Info & Accordions */}
+              <div className="lg:col-span-5 flex flex-col justify-between space-y-5">
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#B08D57]">
-                    {activeProduct.categoryName}
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#B08D57]">
+                    {activeProduct.categoryName} · {activeProduct.collectionName}
                   </p>
-                  <h3 className="font-display mt-1 text-3xl font-medium">{activeProduct.name}</h3>
-                  <p className="tabular-nums mt-2 text-2xl font-semibold">
+                  <h3 className="font-display mt-1 text-2xl font-medium uppercase tracking-wide sm:text-3xl">
+                    {activeProduct.name}
+                  </h3>
+                  <p className="tabular-nums mt-2 text-lg font-semibold">
                     {formatINR(selectedVariant?.priceOverride || activeProduct.price)}
                   </p>
-                  <p className="mt-3 text-sm leading-relaxed text-[#656058] dark:text-[#B5AEA2]">
-                    {activeProduct.description}
-                  </p>
 
-                  {/* Variant Selector */}
-                  <div className="mt-5 space-y-3">
+                  {/* Inline Size & Shade Selector */}
+                  <div className="mt-5 space-y-2.5">
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-semibold uppercase tracking-wider">
-                        Select Size &amp; Shade
+                      <span className="text-[11px] font-semibold uppercase tracking-[0.18em]">
+                        Size &amp; Shade
                       </span>
                       <button
                         type="button"
                         onClick={() => setSizeGuideOpen(true)}
-                        className="inline-flex items-center gap-1 text-xs font-medium text-[#B08D57] hover:underline"
+                        className="inline-flex items-center gap-1 text-[11px] font-medium uppercase tracking-wider text-[#B08D57] hover:underline"
                       >
                         <Ruler className="h-3.5 w-3.5" />
-                        <span>Size Guide</span>
+                        <span>Size Chart</span>
                       </button>
                     </div>
                     <div className="flex flex-wrap gap-2">
@@ -1321,83 +1391,144 @@ export default function StorefrontView({
                           type="button"
                           disabled={v.stockQty === 0}
                           onClick={() => setSelectedVariant(v)}
-                          className={`flex items-center gap-2 rounded-full border px-3.5 py-2 text-xs font-medium transition ${
+                          className={`flex items-center gap-2 rounded-md border px-3 py-1.5 text-xs font-medium transition ${
                             selectedVariant?.id === v.id
-                              ? 'border-[#171614] bg-[#171614] text-white dark:border-[#B08D57] dark:bg-[#B08D57] dark:text-[#171614]'
-                              : 'border-[#B08D57]/30 hover:border-[#B08D57]'
+                              ? 'border-[#722F3F] bg-[#722F3F] text-white'
+                              : 'border-[#B08D57]/30 hover:border-[#722F3F]'
                           } ${v.stockQty === 0 ? 'cursor-not-allowed opacity-40 line-through' : ''}`}
                         >
                           <span
-                            className="h-3 w-3 rounded-full border border-black/20"
+                            className="h-2.5 w-2.5 rounded-full border border-black/20"
                             style={{ backgroundColor: v.colorHex }}
                           />
-                          <span>
-                            {v.size} · {v.color}
-                          </span>
+                          <span>{v.size}</span>
                         </button>
                       ))}
                     </div>
                   </div>
-                </div>
 
-                <div className="space-y-4 pt-2">
                   <button
                     type="button"
                     disabled={!selectedVariant || selectedVariant.stockQty === 0}
                     onClick={handleAddFromModal}
-                    className="flex w-full items-center justify-center gap-2 rounded-full bg-[#171614] py-3.5 text-xs font-semibold uppercase tracking-[0.18em] text-white transition hover:bg-[#B08D57] hover:text-[#171614] disabled:opacity-40 dark:bg-[#B08D57] dark:text-[#171614]"
+                    className="mt-5 flex w-full items-center justify-center gap-2 bg-[#171614] py-3.5 text-xs font-semibold uppercase tracking-[0.22em] text-white transition hover:bg-[#722F3F] disabled:opacity-40 dark:bg-[#B08D57] dark:text-[#171614]"
                   >
                     <ShoppingBag className="h-4 w-4" />
                     <span>
-                      {selectedVariant && selectedVariant.stockQty > 0
-                        ? 'Add to Atelier Bag'
-                        : 'Out of Stock'}
+                      {selectedVariant && selectedVariant.stockQty > 0 ? 'Add to Bag' : 'Out of Stock'}
                     </span>
                   </button>
 
-                  {/* Review Form */}
-                  <form
-                    onSubmit={handleSubmitReview}
-                    className="rounded-2xl border border-[#B08D57]/20 p-4 space-y-2.5"
-                  >
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs font-semibold uppercase tracking-wider">
-                        Client Review
-                      </span>
-                      <div className="flex gap-1">
-                        {[1, 2, 3, 4, 5].map((n) => (
-                          <button
-                            key={n}
-                            type="button"
-                            onClick={() => setReviewRating(n)}
-                            className="text-[#B08D57]"
-                          >
-                            <Star
-                              className={`h-3.5 w-3.5 ${n <= reviewRating ? 'fill-[#B08D57]' : ''}`}
-                            />
-                          </button>
-                        ))}
+                  <p className="mt-4 text-xs leading-relaxed text-[#656058] dark:text-[#B5AEA2]">
+                    {activeProduct.description}
+                  </p>
+
+                  {/* Collapsible Product Explanation Accordions */}
+                  <div className="mt-5 divide-y divide-[#B08D57]/20 border-y border-[#B08D57]/20 text-xs">
+                    {[
+                      {
+                        id: 'details',
+                        label: 'PRODUCT DETAILS',
+                        content: `SKU: ${selectedVariant?.sku || activeProduct.sku} · HSN: ${activeProduct.hsnCode} · Fabric: ${activeProduct.fabric} · Collection: ${activeProduct.collectionName}`,
+                      },
+                      {
+                        id: 'fit',
+                        label: 'SIZE AND FIT',
+                        content: 'Tailored in a relaxed, fluid boutique silhouette. Refer to the Size Chart for exact garment measurements.',
+                      },
+                      {
+                        id: 'shipping',
+                        label: 'SHIPPING AND DELIVERY',
+                        content: `Dispatched within ${activeProduct.deliveryEstimate || '2–4 business days'} with insured courier & GST tax invoice.`,
+                      },
+                      {
+                        id: 'care',
+                        label: 'WASH CARE DETAILS',
+                        content: activeProduct.careInstructions || 'Dry clean only. Store wrapped in unbleached muslin.',
+                      },
+                    ].map((acc) => (
+                      <div key={acc.id} className="py-2.5">
+                        <button
+                          type="button"
+                          onClick={() => setOpenAccordion(openAccordion === acc.id ? null : acc.id)}
+                          className="flex w-full items-center justify-between text-left font-semibold uppercase tracking-[0.14em]"
+                        >
+                          <span>{acc.label}</span>
+                          <span>{openAccordion === acc.id ? '−' : '+'}</span>
+                        </button>
+                        {openAccordion === acc.id && (
+                          <p className="mt-2 text-[#656058] dark:text-[#B5AEA2]">{acc.content}</p>
+                        )}
                       </div>
-                    </div>
-                    <div className="flex gap-2">
-                      <input
-                        type="text"
-                        value={reviewComment}
-                        onChange={(e) => setReviewComment(e.target.value)}
-                        placeholder="Share your fit & fabric experience..."
-                        className="flex-1 rounded-full border border-[#B08D57]/30 bg-transparent px-3.5 py-1.5 text-xs outline-none"
-                      />
-                      <button
-                        type="submit"
-                        disabled={reviewBusy}
-                        className="rounded-full bg-[#B08D57]/20 px-4 py-1.5 text-xs font-semibold text-[#B08D57] hover:bg-[#B08D57] hover:text-[#171614]"
-                      >
-                        Post
-                      </button>
-                    </div>
-                    {reviewMsg && <p className="text-xs text-[#B08D57]">{reviewMsg}</p>}
-                  </form>
+                    ))}
+                  </div>
                 </div>
+
+                {/* Review Form */}
+                <form
+                  onSubmit={handleSubmitReview}
+                  className="rounded-xl border border-[#B08D57]/20 p-3.5 space-y-2"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="text-[11px] font-semibold uppercase tracking-wider">Client Review</span>
+                    <div className="flex gap-1">
+                      {[1, 2, 3, 4, 5].map((n) => (
+                        <button key={n} type="button" onClick={() => setReviewRating(n)} className="text-[#B08D57]">
+                          <Star className={`h-3.5 w-3.5 ${n <= reviewRating ? 'fill-[#B08D57]' : ''}`} />
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="flex gap-2">
+                    <input
+                      type="text"
+                      value={reviewComment}
+                      onChange={(e) => setReviewComment(e.target.value)}
+                      placeholder="Share your fit & fabric experience..."
+                      className="flex-1 rounded-full border border-[#B08D57]/30 bg-transparent px-3 py-1.5 text-xs outline-none"
+                    />
+                    <button
+                      type="submit"
+                      disabled={reviewBusy}
+                      className="rounded-full bg-[#B08D57]/20 px-4 py-1.5 text-xs font-semibold text-[#B08D57] hover:bg-[#B08D57] hover:text-[#171614]"
+                    >
+                      Post
+                    </button>
+                  </div>
+                  {reviewMsg && <p className="text-xs text-[#B08D57]">{reviewMsg}</p>}
+                </form>
+              </div>
+            </div>
+
+            {/* RELATED PRODUCTS */}
+            <div className="mt-8 border-t border-[#B08D57]/20 pt-6">
+              <p className="mb-4 text-xs font-semibold uppercase tracking-[0.2em] text-[#656058]">
+                Related Products
+              </p>
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                {sourceProducts
+                  .filter((p) => p.id !== activeProduct.id)
+                  .slice(0, 3)
+                  .map((rel) => (
+                    <button
+                      key={`rel-${rel.id}`}
+                      type="button"
+                      onClick={() => openQuickView(rel)}
+                      className="group flex items-center gap-3 rounded-xl border border-[#B08D57]/20 p-2 text-left transition hover:border-[#722F3F]"
+                    >
+                      <img
+                        src={rel.imageUrl || '/src/assets/images/model_saree.jpg'}
+                        alt={rel.name}
+                        className="h-20 w-16 rounded-lg object-cover object-top"
+                      />
+                      <div>
+                        <p className="font-display text-sm font-medium leading-snug group-hover:text-[#722F3F]">
+                          {rel.name}
+                        </p>
+                        <p className="tabular-nums mt-1 text-xs font-semibold">{formatINR(rel.price)}</p>
+                      </div>
+                    </button>
+                  ))}
               </div>
             </div>
           </div>
