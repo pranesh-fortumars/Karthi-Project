@@ -1,0 +1,6 @@
+{
+  "name": "Zari & Ivory — Boutique & POS Platform",
+  "description": "Complete luxury boutique e-commerce storefront, GST-compliant POS billing, inventory management, CRM, and business analytics powered by PostgreSQL.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
