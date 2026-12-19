@@ -53,6 +53,39 @@ interface Props {
   initialSection?: string;
 }
 
+const BOUTIQUE_THEMES = {
+  crimson: {
+    name: 'Royal Crimson',
+    heroBg: 'bg-[#3D0C11]',
+    accent: '#D4AF37',
+    accentBg: 'bg-[#D4AF37]',
+    swatch: '#7A1C24',
+  },
+  emerald: {
+    name: 'Emerald Atelier',
+    heroBg: 'bg-[#0F3529]',
+    accent: '#D9C5A0',
+    accentBg: 'bg-[#D9C5A0]',
+    swatch: '#124E3B',
+  },
+  sapphire: {
+    name: 'Peacock Sapphire',
+    heroBg: 'bg-[#0E2A3D]',
+    accent: '#E0B86A',
+    accentBg: 'bg-[#E0B86A]',
+    swatch: '#143A52',
+  },
+  obsidian: {
+    name: 'Obsidian Gold',
+    heroBg: 'bg-[#171614]',
+    accent: '#B08D57',
+    accentBg: 'bg-[#B08D57]',
+    swatch: '#171614',
+  },
+} as const;
+
+type ThemeKey = keyof typeof BOUTIQUE_THEMES;
+
 const MODEL_SECTIONS = [
   {
     key: 'sarees',
@@ -149,7 +182,33 @@ export default function StorefrontView({
   onOpenCartSignal,
 }: Props) {
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
+  const [themeKey, setThemeKey] = useState<ThemeKey>('crimson');
+  const activeTheme = BOUTIQUE_THEMES[themeKey];
+  const [heroSlide, setHeroSlide] = useState(0);
   const [showIntro, setShowIntro] = useState(true);
+
+  const HERO_SLIDES = [
+    {
+      image: '/src/assets/images/hero_boutique_banner_1797614398831.jpg',
+      title: 'Silks That\nCelebrate You',
+      sub: 'EVERY WEAVE. EVERY ZARI THREAD.\nUNIQUELY YOURS.',
+    },
+    {
+      image: '/src/assets/images/model_saree.jpg',
+      title: 'Kashi Looms\nIn Pure Gold',
+      sub: 'HANDWOVEN BANARASI KATAN.\nHEIRLOOM PERMANENCE.',
+    },
+    {
+      image: '/src/assets/images/model_lehenga.jpg',
+      title: 'Bridal Couture\nDraped in Grace',
+      sub: 'ZARDOZI & RESHAM ATELIER.\nTAILORED TO ORDER.',
+    },
+  ];
+
+  useEffect(() => {
+    const t = setInterval(() => setHeroSlide((s) => (s + 1) % 3), 5500);
+    return () => clearInterval(t);
+  }, []);
 
   useEffect(() => {
     const timer = setTimeout(() => setShowIntro(false), 1600);
@@ -713,104 +772,70 @@ export default function StorefrontView({
         </div>
       )}
 
-      {/* 1. 3D EDITORIAL HERO SECTION */}
-      <section className="relative min-h-[86vh] flex items-center overflow-hidden bg-[#171614] text-[#FAF8F4]">
+      {/* 1. FULL-BLEED SPACIOUS EDITORIAL HERO BANNER */}
+      <section className={`relative min-h-[84vh] flex items-end overflow-visible ${activeTheme.heroBg} text-[#FAF8F4] transition-colors duration-700`}>
+        <img
+          src={HERO_SLIDES[heroSlide].image}
+          alt="Zari & Ivory Couture"
+          className="absolute inset-0 h-full w-full object-cover object-[50%_18%] transition-opacity duration-700"
+        />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
         <Boutique3DCanvas />
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_25%_30%,rgba(176,141,87,0.22),transparent_55%),radial-gradient(circle_at_80%_75%,rgba(182,125,126,0.16),transparent_50%)]" />
 
-        <div className="relative z-10 mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 px-4 py-16 sm:px-6 lg:grid-cols-12 lg:px-8">
-          {/* Left Editorial Copy */}
-          <div className="lg:col-span-6 space-y-7">
-            <div className="inline-flex items-center gap-2 rounded-full border border-[#B08D57]/40 bg-[#B08D57]/10 px-4 py-1.5 text-xs uppercase tracking-[0.22em] text-[#D9C5A0]">
-              <Sparkles className="h-3.5 w-3.5" />
-              <span>Couture Heritage • Autumn / Winter</span>
-            </div>
-
-            <h1 className="font-display text-5xl font-medium leading-[1.04] tracking-tight sm:text-6xl lg:text-7xl">
-              {heroBanner?.title || (
-                <>
-                  Woven in Gold. <br />
-                  <span className="italic text-[#D9C5A0]">Draped in Grace.</span>
-                </>
-              )}
+        <div className="relative z-10 mx-auto w-full max-w-7xl px-6 pb-16 pt-28 sm:px-10">
+          <div className="max-w-lg space-y-5">
+            <h1 className="font-display whitespace-pre-line text-5xl font-normal leading-[1.08] tracking-tight sm:text-6xl lg:text-7xl">
+              {HERO_SLIDES[heroSlide].title}
             </h1>
-
-            <p className="max-w-xl text-base leading-relaxed text-[#FAF8F4]/75 sm:text-lg">
-              {heroBanner?.subtitle ||
-                'Discover hand-loomed Banarasi silks, zardozi bridal lehengas, and featherlight Chanderi ensembles crafted by master artisans across India.'}
+            <div className="h-[1px] w-16 bg-white/60" />
+            <p className="whitespace-pre-line text-xs font-medium uppercase tracking-[0.26em] text-white/85 sm:text-sm">
+              {HERO_SLIDES[heroSlide].sub}
             </p>
-
             <div className="flex flex-wrap items-center gap-4 pt-2">
               <button
                 type="button"
-                onClick={() =>
-                  document.getElementById('atelier-collection')?.scrollIntoView({ behavior: 'smooth' })
-                }
-                className="group inline-flex items-center gap-3 rounded-full bg-[#B08D57] px-7 py-3.5 text-sm font-semibold uppercase tracking-[0.14em] text-[#171614] transition hover:bg-[#D9C5A0]"
+                onClick={() => document.getElementById('atelier-collection')?.scrollIntoView({ behavior: 'smooth' })}
+                className="group inline-flex items-center gap-3 rounded-full bg-[#B08D57] px-7 py-3.5 text-xs font-semibold uppercase tracking-[0.18em] text-[#171614] transition hover:bg-[#D9C5A0]"
               >
-                <span>{heroBanner?.ctaLabel || 'Explore Collection'}</span>
+                <span>Explore Collection</span>
                 <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
               </button>
-
               <button
                 type="button"
                 onClick={() => setAppointmentOpen(true)}
-                className="inline-flex items-center gap-2.5 rounded-full border border-[#FAF8F4]/25 bg-white/5 px-6 py-3.5 text-sm font-medium tracking-wide text-[#FAF8F4] backdrop-blur-md transition hover:border-[#D9C5A0] hover:bg-white/10"
+                className="inline-flex items-center gap-2 rounded-full border border-white/35 bg-black/25 px-6 py-3.5 text-xs font-medium uppercase tracking-[0.16em] text-white backdrop-blur-sm transition hover:bg-white/15"
               >
                 <Calendar className="h-4 w-4 text-[#D9C5A0]" />
-                <span>Book Private Styling</span>
+                <span>Book Styling</span>
               </button>
-            </div>
-
-            <div className="grid grid-cols-3 gap-6 border-t border-white/10 pt-6 text-xs text-[#FAF8F4]/70">
-              <div>
-                <p className="font-display text-2xl text-[#D9C5A0]">100%</p>
-                <p className="mt-0.5 uppercase tracking-wider">Pure Silk & Zari</p>
-              </div>
-              <div>
-                <p className="font-display text-2xl text-[#D9C5A0]">48h</p>
-                <p className="mt-0.5 uppercase tracking-wider">Express Dispatch</p>
-              </div>
-              <div>
-                <p className="font-display text-2xl text-[#D9C5A0]">Bespoke</p>
-                <p className="mt-0.5 uppercase tracking-wider">Custom Tailoring</p>
-              </div>
-            </div>
-          </div>
-
-          {/* Right 3D Floating Model Showcase */}
-          <div className="lg:col-span-6 perspective-1200">
-            <div className="relative mx-auto grid max-w-lg grid-cols-2 gap-4 sm:gap-6">
-              <Tilt3DCard className="animate-float-slow">
-                <div className="group relative overflow-hidden rounded-2xl border border-[#B08D57]/30 bg-[#221F1B] shadow-2xl">
-                  <img
-                    src="/src/assets/images/model_saree.jpg"
-                    alt="Banarasi Silk Saree Model"
-                    className="aspect-[3/4] w-full object-cover transition duration-700 group-hover:scale-105"
-                  />
-                  <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent p-4">
-                    <p className="text-[10px] uppercase tracking-[0.2em] text-[#D9C5A0]">Kashi Looms</p>
-                    <p className="font-display text-xl text-white">Banarasi Silks</p>
-                  </div>
-                </div>
-              </Tilt3DCard>
-
-              <Tilt3DCard className="mt-10 animate-float-delayed">
-                <div className="group relative overflow-hidden rounded-2xl border border-[#B08D57]/30 bg-[#221F1B] shadow-2xl">
-                  <img
-                    src="/src/assets/images/model_lehenga.jpg"
-                    alt="Bridal Couture Lehenga Model"
-                    className="aspect-[3/4] w-full object-cover transition duration-700 group-hover:scale-105"
-                  />
-                  <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent p-4">
-                    <p className="text-[10px] uppercase tracking-[0.2em] text-[#D9C5A0]">Bridal Salon</p>
-                    <p className="font-display text-xl text-white">Zardozi Couture</p>
-                  </div>
-                </div>
-              </Tilt3DCard>
             </div>
           </div>
         </div>
+
+        {/* Slide Indicator Dots */}
+        <div className="absolute bottom-6 right-8 z-20 flex items-center gap-2">
+          {HERO_SLIDES.map((_, idx) => (
+            <button
+              key={idx}
+              type="button"
+              aria-label={`Slide ${idx + 1}`}
+              onClick={() => setHeroSlide(idx)}
+              className={`h-2 rounded-full transition-all ${
+                heroSlide === idx ? 'w-6 bg-white' : 'w-2 bg-white/45 hover:bg-white/75'
+              }`}
+            />
+          ))}
+        </div>
+
+        {/* Floating Scroll-Down Button */}
+        <button
+          type="button"
+          aria-label="Scroll to categories"
+          onClick={() => document.getElementById('categories-section')?.scrollIntoView({ behavior: 'smooth' })}
+          className="absolute -bottom-5 left-1/2 z-20 flex h-10 w-10 -translate-x-1/2 items-center justify-center rounded-full border border-[#B08D57]/30 bg-white text-[#171614] shadow-lg transition hover:scale-110"
+        >
+          <span className="text-sm">⌄</span>
+        </button>
       </section>
 
       {/* 2. LUXURY MARQUEE BAR */}
@@ -832,7 +857,7 @@ export default function StorefrontView({
       </div>
 
       {/* 3. MODEL-WORN CLOTHING CATEGORY SECTIONS */}
-      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+      <section id="categories-section" className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
         <div className="mb-10 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#B08D57]">
@@ -873,6 +898,48 @@ export default function StorefrontView({
                 </div>
               </button>
             </Tilt3DCard>
+          ))}
+        </div>
+      </section>
+
+      {/* 3B. SIGNATURE BEST SELLERS & NEW ARRIVALS */}
+      <section className="mx-auto max-w-7xl px-4 pb-14 sm:px-6 lg:px-8">
+        <div className="mb-6 flex items-end justify-between">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#B08D57]">
+              Festive &amp; Bridal Spotlight
+            </p>
+            <h2 className="font-display mt-1 text-3xl font-medium sm:text-4xl">
+              Best Sellers &amp; New Arrivals
+            </h2>
+          </div>
+          <span className="hidden text-xs uppercase tracking-widest text-[#656058] sm:inline">
+            Handpicked by Master Stylists
+          </span>
+        </div>
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          {sourceProducts.slice(0, 4).map((item) => (
+            <div
+              key={`spot-${item.id}`}
+              onClick={() => openQuickView(item)}
+              className="group cursor-pointer overflow-hidden rounded-2xl border border-[#B08D57]/25 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-xl dark:bg-[#191714]"
+            >
+              <div className="relative aspect-[4/5] overflow-hidden">
+                <img
+                  src={item.imageUrl || '/src/assets/images/model_saree.jpg'}
+                  alt={item.name}
+                  className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
+                />
+                <span className="absolute left-3 top-3 rounded-full bg-[#7A1C24] px-3 py-1 text-[10px] font-semibold uppercase tracking-widest text-white">
+                  {item.isNewArrival ? 'New Arrival' : 'Best Seller'}
+                </span>
+              </div>
+              <div className="p-4">
+                <p className="text-[10px] uppercase tracking-widest text-[#B08D57]">{item.collectionName}</p>
+                <h3 className="font-display mt-1 text-base font-medium leading-snug">{item.name}</h3>
+                <p className="tabular-nums mt-2 text-sm font-semibold">{formatINR(item.price)}</p>
+              </div>
+            </div>
           ))}
         </div>
       </section>

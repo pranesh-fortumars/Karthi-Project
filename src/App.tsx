@@ -257,7 +257,7 @@ export default function App() {
             setView('store');
             setOpenCartSignal((s) => s + 1);
           }}
-          className="flex items-center gap-2 rounded-lg bg-[#171614] px-4 py-2 text-xs font-medium text-[#FAF8F4] whitespace-nowrap shrink-0 transition-colors hover:bg-[#2E2B26] dark:bg-[#D9C5A0] dark:text-[#171614]"
+          className="flex items-center gap-2 rounded-lg bg-[#171614] px-5 py-2.5 text-sm font-medium text-[#FAF8F4] whitespace-nowrap shrink-0 transition-colors hover:bg-[#2E2B26] dark:bg-[#D9C5A0] dark:text-[#171614]"
         >
           <ShoppingBag className="h-3.5 w-3.5" />
           Bag ({cartCount})
