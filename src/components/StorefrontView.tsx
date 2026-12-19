@@ -248,8 +248,176 @@ export default function StorefrontView({
 
   const heroBanner = banners.find((b) => b.slot === 'hero' && b.isActive);
 
+  const sourceProducts: Product[] = useMemo(() => {
+    if (products.length > 0) return products;
+    return [
+      {
+        id: 1,
+        name: 'Kashi Crimson Katan Banarasi Saree',
+        slug: 'kashi-crimson-katan-banarasi-saree',
+        description: 'Handwoven pure Katan mulberry silk Banarasi saree with antique gold kadhua zari floral jaal.',
+        categoryId: 1,
+        categoryName: 'Banarasi Sarees',
+        categorySlug: 'banarasi-sarees',
+        brand: 'Zari & Ivory',
+        collectionName: 'Kashi Looms',
+        sku: 'ZI-SAR-001',
+        barcode: '8901234500011',
+        hsnCode: '5007',
+        fabric: 'Pure Katan Silk',
+        careInstructions: 'Dry clean only.',
+        price: '28500.00',
+        discountPrice: null,
+        costPrice: '16000.00',
+        taxRateId: 1,
+        taxRate: '5.00',
+        imageUrl: '/src/assets/images/model_saree.jpg',
+        galleryUrls: ['/src/assets/images/model_saree.jpg'],
+        isFeatured: true,
+        isNewArrival: true,
+        isBestSeller: true,
+        isActive: true,
+        returnEligible: true,
+        deliveryEstimate: '2–4 business days',
+        variants: [
+          { id: 101, productId: 1, size: 'Free Size', color: 'Crimson Gold', colorHex: '#8B1E24', sku: 'ZI-SAR-001-CG', barcode: '8901234500011', priceOverride: null, costPriceOverride: null, stockQty: 6, reservedQty: 0, minStockLevel: 1, isActive: true },
+        ],
+      },
+      {
+        id: 2,
+        name: 'Noor Champagne Zardozi Bridal Lehenga',
+        slug: 'noor-champagne-zardozi-bridal-lehenga',
+        description: 'Opulent champagne-gold and rose-blush bridal lehenga with hand-worked dabka, nakshi, and resham embroidery.',
+        categoryId: 2,
+        categoryName: 'Bridal Lehengas',
+        categorySlug: 'bridal-lehengas',
+        brand: 'Zari & Ivory',
+        collectionName: 'Bridal Salon',
+        sku: 'ZI-LEH-002',
+        barcode: '8901234500028',
+        hsnCode: '6204',
+        fabric: 'Raw Silk & Organza',
+        careInstructions: 'Specialist couture dry clean only.',
+        price: '74500.00',
+        discountPrice: null,
+        costPrice: '42000.00',
+        taxRateId: 2,
+        taxRate: '12.00',
+        imageUrl: '/src/assets/images/model_lehenga.jpg',
+        galleryUrls: ['/src/assets/images/model_lehenga.jpg'],
+        isFeatured: true,
+        isNewArrival: true,
+        isBestSeller: false,
+        isActive: true,
+        returnEligible: false,
+        deliveryEstimate: '7–10 business days',
+        variants: [
+          { id: 201, productId: 2, size: 'S', color: 'Champagne Rose', colorHex: '#D6A8A0', sku: 'ZI-LEH-002-S', barcode: '8901234500028', priceOverride: null, costPriceOverride: null, stockQty: 2, reservedQty: 0, minStockLevel: 1, isActive: true },
+          { id: 202, productId: 2, size: 'M', color: 'Champagne Rose', colorHex: '#D6A8A0', sku: 'ZI-LEH-002-M', barcode: '8901234500029', priceOverride: null, costPriceOverride: null, stockQty: 3, reservedQty: 0, minStockLevel: 1, isActive: true },
+        ],
+      },
+      {
+        id: 3,
+        name: 'Sage & Ivory Chanderi Gota Kurti Set',
+        slug: 'sage-ivory-chanderi-gota-kurti-set',
+        description: 'Handwoven Chanderi silk-cotton kurta with delicate gota patti border and sheer organza dupatta.',
+        categoryId: 3,
+        categoryName: 'Chanderi Kurtis',
+        categorySlug: 'chanderi-kurtis',
+        brand: 'Zari & Ivory',
+        collectionName: 'Daywear Edit',
+        sku: 'ZI-KUR-003',
+        barcode: '8901234500035',
+        hsnCode: '6206',
+        fabric: 'Chanderi Silk Cotton',
+        careInstructions: 'Gentle hand wash or dry clean.',
+        price: '8900.00',
+        discountPrice: null,
+        costPrice: '4500.00',
+        taxRateId: 1,
+        taxRate: '5.00',
+        imageUrl: '/src/assets/images/model_kurti.jpg',
+        galleryUrls: ['/src/assets/images/model_kurti.jpg'],
+        isFeatured: true,
+        isNewArrival: false,
+        isBestSeller: true,
+        isActive: true,
+        returnEligible: true,
+        deliveryEstimate: '2–3 business days',
+        variants: [
+          { id: 301, productId: 3, size: 'S', color: 'Sage Ivory', colorHex: '#9CAF9C', sku: 'ZI-KUR-003-S', barcode: '8901234500035', priceOverride: null, costPriceOverride: null, stockQty: 8, reservedQty: 0, minStockLevel: 2, isActive: true },
+          { id: 302, productId: 3, size: 'M', color: 'Sage Ivory', colorHex: '#9CAF9C', sku: 'ZI-KUR-003-M', barcode: '8901234500036', priceOverride: null, costPriceOverride: null, stockQty: 10, reservedQty: 0, minStockLevel: 2, isActive: true },
+        ],
+      },
+      {
+        id: 4,
+        name: 'Amalfi Ivory Raw-Silk Resort Dress',
+        slug: 'amalfi-ivory-raw-silk-resort-dress',
+        description: 'Fluid ivory raw-silk and sheer organza maxi dress finished with subtle gold zari threadwork.',
+        categoryId: 4,
+        categoryName: 'Resort Dresses',
+        categorySlug: 'resort-dresses',
+        brand: 'Zari & Ivory',
+        collectionName: 'Resort Atelier',
+        sku: 'ZI-DRS-004',
+        barcode: '8901234500042',
+        hsnCode: '6204',
+        fabric: 'Raw Silk & Organza',
+        careInstructions: 'Dry clean only.',
+        price: '14200.00',
+        discountPrice: null,
+        costPrice: '7200.00',
+        taxRateId: 2,
+        taxRate: '12.00',
+        imageUrl: '/src/assets/images/model_dress.jpg',
+        galleryUrls: ['/src/assets/images/model_dress.jpg'],
+        isFeatured: true,
+        isNewArrival: true,
+        isBestSeller: false,
+        isActive: true,
+        returnEligible: true,
+        deliveryEstimate: '2–4 business days',
+        variants: [
+          { id: 401, productId: 4, size: 'S', color: 'Warm Ivory', colorHex: '#F3EFE8', sku: 'ZI-DRS-004-S', barcode: '8901234500042', priceOverride: null, costPriceOverride: null, stockQty: 6, reservedQty: 0, minStockLevel: 1, isActive: true },
+        ],
+      },
+      {
+        id: 5,
+        name: 'Antique Gold Zari Embroidered Blouse',
+        slug: 'antique-gold-zari-embroidered-blouse',
+        description: 'Hand-embroidered antique gold zari raw-silk designer blouse tailored with a sculpted neckline.',
+        categoryId: 5,
+        categoryName: 'Zari Blouses',
+        categorySlug: 'zari-blouses',
+        brand: 'Zari & Ivory',
+        collectionName: 'Artisan Studio',
+        sku: 'ZI-BLS-005',
+        barcode: '8901234500059',
+        hsnCode: '6206',
+        fabric: 'Pure Raw Silk',
+        careInstructions: 'Dry clean only.',
+        price: '6400.00',
+        discountPrice: null,
+        costPrice: '3100.00',
+        taxRateId: 1,
+        taxRate: '5.00',
+        imageUrl: '/src/assets/images/model_blouse.jpg',
+        galleryUrls: ['/src/assets/images/model_blouse.jpg'],
+        isFeatured: false,
+        isNewArrival: true,
+        isBestSeller: true,
+        isActive: true,
+        returnEligible: true,
+        deliveryEstimate: '2–3 business days',
+        variants: [
+          { id: 501, productId: 5, size: 'S (34)', color: 'Antique Gold', colorHex: '#B08D57', sku: 'ZI-BLS-005-34', barcode: '8901234500059', priceOverride: null, costPriceOverride: null, stockQty: 9, reservedQty: 0, minStockLevel: 2, isActive: true },
+        ],
+      },
+    ];
+  }, [products]);
+
   const filteredProducts = useMemo(() => {
-    let list = products.filter((p) => p.isActive);
+    let list = sourceProducts.filter((p) => p.isActive);
     if (selectedCategory !== 'all') {
       list = list.filter((p) => p.categorySlug === selectedCategory);
     }
@@ -274,7 +442,7 @@ export default function StorefrontView({
       list = [...list].sort((a, b) => b.id - a.id);
     }
     return list;
-  }, [products, selectedCategory, search, sortBy, inStockOnly]);
+  }, [sourceProducts, selectedCategory, search, sortBy, inStockOnly]);
 
   const cartSubtotal = useMemo(
     () => cart.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0),
@@ -694,7 +862,7 @@ export default function StorefrontView({
                 : 'border border-[#B08D57]/25 hover:border-[#B08D57]'
             }`}
           >
-            All ({products.filter((p) => p.isActive).length})
+            All ({sourceProducts.filter((p) => p.isActive).length})
           </button>
           {categories
             .filter((c) => c.isActive)
