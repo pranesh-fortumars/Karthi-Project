@@ -6,13 +6,23 @@
   --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
 
-  --color-ivory: #faf8f4;
-  --color-parchment: #f3efe8;
+  /* Customer Storefront Palette */
+  --color-ivory: #f7f2e9;
+  --color-parchment: #e8dccb;
+  --color-burgundy: #722f3f;
   --color-champagne: #b08d57;
-  --color-champagne-soft: #d9c5a0;
+  --color-champagne-soft: #e8dccb;
   --color-rose-atelier: #b67d7e;
-  --color-obsidian: #171614;
+  --color-obsidian: #302725;
   --color-ink-muted: #656058;
+
+  /* Admin & POS Enterprise Palette */
+  --color-admin-bg: #f4f5f3;
+  --color-admin-card: #ffffff;
+  --color-admin-sidebar: #25352e;
+  --color-admin-accent: #c4a36a;
+  --color-admin-text: #242a27;
+  --color-admin-border: #e9ede9;
 }
 
 @layer base {

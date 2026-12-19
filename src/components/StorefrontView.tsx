@@ -795,7 +795,7 @@ export default function StorefrontView({
               <button
                 type="button"
                 onClick={() => document.getElementById('atelier-collection')?.scrollIntoView({ behavior: 'smooth' })}
-                className="group inline-flex items-center gap-3 rounded-full bg-[#B08D57] px-7 py-3.5 text-xs font-semibold uppercase tracking-[0.18em] text-[#171614] transition hover:bg-[#D9C5A0]"
+                className="group inline-flex items-center gap-3 rounded-full bg-[#722F3F] px-7 py-3.5 text-xs font-semibold uppercase tracking-[0.18em] text-[#FFFFFF] transition hover:bg-[#5A2330]"
               >
                 <span>Explore Collection</span>
                 <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
@@ -930,7 +930,7 @@ export default function StorefrontView({
                   alt={item.name}
                   className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
                 />
-                <span className="absolute left-3 top-3 rounded-full bg-[#7A1C24] px-3 py-1 text-[10px] font-semibold uppercase tracking-widest text-white">
+                <span className="absolute left-3 top-3 rounded-full bg-[#722F3F] px-3 py-1 text-[10px] font-semibold uppercase tracking-widest text-white">
                   {item.isNewArrival ? 'New Arrival' : 'Best Seller'}
                 </span>
               </div>
