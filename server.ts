@@ -62,7 +62,7 @@ async function startServer() {
   });
 
   app.get('/api/products', async (_req, res) => {
-    res.json(await getFirestoreProducts());
+    res.json({ products: await getFirestoreProducts() });
   });
 
   app.get('/api/products/:slug', async (req, res) => {
