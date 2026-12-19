@@ -490,14 +490,15 @@ export default function AdminDashboard({
   const kpis = dash?.kpis;
 
   return (
-    <div className="flex min-h-[calc(100vh-64px)] bg-[#F5F2EC] text-[#171614] dark:bg-[#11100E] dark:text-[#F4F1EB]">
-      {/* Sidebar */}
-      <aside className="hidden w-60 shrink-0 flex-col border-r border-[#E6E0D6] bg-white p-4 dark:border-[#2C2924] dark:bg-[#171512] md:flex">
-        <div className="mb-5 px-2">
-          <p className="text-[11px] font-medium text-[#656058]">Management Console</p>
-          <p className="mt-0.5 truncate text-xs font-semibold">{user.fullName} · {user.role.replace('_', ' ')}</p>
+    <div className="flex min-h-[calc(100vh-80px)] bg-[#F4F5F3] text-[#242A27] dark:bg-[#11100E] dark:text-[#F4F1EB]">
+      {/* Enterprise Sidebar */}
+      <aside className="hidden w-64 shrink-0 flex-col border-r border-[#1C2822] bg-[#25352E] p-5 text-[#F4F5F3] md:flex">
+        <div className="mb-6 border-b border-white/10 px-2 pb-4">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#C4A36A]">Management Console</p>
+          <p className="mt-1 truncate text-sm font-semibold text-white">{user.fullName}</p>
+          <p className="text-xs text-white/65">{user.role.replace('_', ' ')}</p>
         </div>
-        <nav className="flex-1 space-y-0.5 overflow-y-auto">
+        <nav className="flex-1 space-y-1 overflow-y-auto">
           {navItems.map((item) => {
             const Icon = item.icon;
             const active = section === item.key;
@@ -505,13 +506,13 @@ export default function AdminDashboard({
               <button
                 key={item.key}
                 onClick={() => setSection(item.key)}
-                className={`flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs font-medium whitespace-nowrap transition-colors ${
+                className={`flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-left text-sm font-medium whitespace-nowrap transition-colors ${
                   active
-                    ? 'bg-[#171614] text-[#FAF8F4] dark:bg-[#D9C5A0] dark:text-[#171614]'
-                    : 'text-[#5A554D] hover:bg-[#F3EFE8] dark:text-[#ADA599] dark:hover:bg-[#221F1B]'
+                    ? 'bg-[#C4A36A] text-[#242A27] font-semibold shadow-sm'
+                    : 'text-white/80 hover:bg-white/10 hover:text-white'
                 }`}
               >
-                <Icon className="h-3.5 w-3.5 shrink-0" />
+                <Icon className="h-4 w-4 shrink-0" />
                 {item.label}
               </button>
             );
@@ -519,9 +520,9 @@ export default function AdminDashboard({
         </nav>
         <button
           onClick={onBackToStore}
-          className="mt-4 flex items-center justify-center gap-2 rounded-lg border border-[#D7CFC1] py-2 text-xs font-medium hover:bg-[#F3EFE8] dark:border-[#34302A] dark:hover:bg-[#221F1B]"
+          className="mt-5 flex items-center justify-center gap-2 rounded-xl border border-white/20 py-2.5 text-sm font-medium text-white transition hover:bg-white/10"
         >
-          <ShoppingCart className="h-3.5 w-3.5" />
+          <ShoppingCart className="h-4 w-4" />
           View Storefront
         </button>
       </aside>
