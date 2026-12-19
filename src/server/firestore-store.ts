@@ -213,7 +213,17 @@ export const DEFAULT_BANNERS = [
   },
 ];
 
+const hasGoogleCreds = Boolean(process.env['GOOGLE_APPLICATION_CREDENTIALS']);
+
 export async function getFirestoreStorefrontMeta() {
+  if (!hasGoogleCreds) {
+    return {
+      settings: DEFAULT_SETTINGS,
+      categories: DEFAULT_CATEGORIES,
+      branches: [],
+      coupons: [{ code: 'WELCOME10', discountType: 'PERCENT', discountValue: '10' }],
+    };
+  }
   try {
     const [settingsSnap, catsSnap] = await Promise.all([
       adminDb.collection('store_settings').doc('default').get(),
@@ -235,6 +245,7 @@ export async function getFirestoreStorefrontMeta() {
 }
 
 export async function getFirestoreProducts() {
+  if (!hasGoogleCreds) return DEFAULT_PRODUCTS;
   try {
     const snap = await adminDb.collection('products').get();
     if (snap.empty) return DEFAULT_PRODUCTS;
@@ -245,6 +256,7 @@ export async function getFirestoreProducts() {
 }
 
 export async function getFirestoreBanners() {
+  if (!hasGoogleCreds) return DEFAULT_BANNERS;
   try {
     const snap = await adminDb.collection('website_banners').get();
     if (snap.empty) return DEFAULT_BANNERS;
