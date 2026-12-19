@@ -149,6 +149,12 @@ export default function StorefrontView({
   onOpenCartSignal,
 }: Props) {
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
+  const [showIntro, setShowIntro] = useState(true);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setShowIntro(false), 1600);
+    return () => clearTimeout(timer);
+  }, []);
   const [search, setSearch] = useState('');
   const [sortBy, setSortBy] = useState<'featured' | 'price-asc' | 'price-desc' | 'newest'>('featured');
   const [inStockOnly, setInStockOnly] = useState(false);
@@ -687,6 +693,26 @@ export default function StorefrontView({
 
   return (
     <div className="relative overflow-x-hidden">
+      {/* LUXURY INTRO LOADING SPLASH */}
+      {showIntro && (
+        <div className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[#171614] text-[#FAF8F4] transition-opacity duration-700">
+          <div className="relative flex flex-col items-center space-y-5 text-center px-6">
+            <div className="flex h-20 w-20 items-center justify-center rounded-full border border-[#B08D57]/50 bg-[#B08D57]/10 shadow-[0_0_40px_rgba(176,141,87,0.25)] animate-pulse">
+              <span className="font-display text-2xl tracking-[0.2em] text-[#D9C5A0]">Z&amp;I</span>
+            </div>
+            <p className="font-display text-3xl tracking-[0.28em] text-[#FAF8F4] sm:text-4xl">
+              ZARI &amp; IVORY
+            </p>
+            <p className="text-xs uppercase tracking-[0.35em] text-[#D9C5A0]/80">
+              Haute Couture • Handwoven Heritage
+            </p>
+            <div className="h-0.5 w-48 overflow-hidden rounded-full bg-white/10">
+              <div className="h-full w-full animate-shimmer-gold bg-[#B08D57]" />
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* 1. 3D EDITORIAL HERO SECTION */}
       <section className="relative min-h-[86vh] flex items-center overflow-hidden bg-[#171614] text-[#FAF8F4]">
         <Boutique3DCanvas />
@@ -997,10 +1023,23 @@ export default function StorefrontView({
                       </div>
                       <h3
                         onClick={() => openQuickView(product)}
-                        className="font-display mt-1 cursor-pointer text-xl font-medium leading-snug hover:text-[#B08D57]"
+                        className="font-display mt-1 cursor-pointer text-lg font-medium leading-snug hover:text-[#B08D57]"
                       >
                         {product.name}
                       </h3>
+                      {/* Variable Size Pills */}
+                      <div className="mt-2.5 flex flex-wrap gap-1.5">
+                        {Array.from(new Set(product.variants.map((v) => v.size))).map((sz) => (
+                          <button
+                            key={sz}
+                            type="button"
+                            onClick={() => openQuickView(product)}
+                            className="rounded-md border border-[#B08D57]/30 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider text-[#656058] transition hover:border-[#B08D57] hover:text-[#171614] dark:text-[#B5AEA2] dark:hover:text-white"
+                          >
+                            {sz}
+                          </button>
+                        ))}
+                      </div>
                     </div>
 
                     <div className="mt-4 flex items-center justify-between border-t border-[#B08D57]/15 pt-3">
